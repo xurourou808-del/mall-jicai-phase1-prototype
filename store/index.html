@@ -1,0 +1,2790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>乐刻集采大厅</title>
+  <style>
+    :root {
+      /* Observed from LeFit 2024.4 Figma Design System */
+      --lefit-primary: #FF5A20;
+      --lefit-primary-end: #FF9343;
+      --lefit-primary-tint: #FFECE5;
+      --lefit-primary-half: #FFA180;
+      --lefit-warning: #FF9B00;
+      --lefit-warning-tint: #FFF1DB;
+      --lefit-success: #00B028;
+      --lefit-success-tint: #E8F8EC;
+      --lefit-info: #3E8FFF;
+      --lefit-info-tint: #EBF3FF;
+      --lefit-danger: #E53935;
+      --lefit-danger-tint: #FFEBEE;
+      --lefit-text-1: #2A2A2D;
+      --lefit-text-2: #534F63;
+      --lefit-text-3: #ABA7B6;
+      --lefit-text-disabled: #D0CFD3;
+      --lefit-border: #E9E8EC;
+      --lefit-bg: #F5F6FA;
+      --lefit-surface: #FFFFFF;
+      /* Conservative mobile approximations for spacing & radius */
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-sheet: 18px;
+      --radius-pill: 999px;
+      --shadow-card: 0 2px 10px rgba(42, 42, 45, 0.04);
+      --shadow-bar: 0 -3px 14px rgba(42, 42, 45, 0.06);
+      --font-sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "Noto Sans SC", "Helvetica Neue", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background: #E8EAF0;
+      color: var(--lefit-text-1);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 414px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--lefit-bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(20, 22, 36, 0.14);
+    }
+
+    @media (min-width: 500px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px 0;
+      }
+      .app-shell {
+        width: 390px;
+        height: min(844px, calc(100dvh - 32px));
+        border-radius: 32px;
+        border: 7px solid #1E1F24;
+      }
+    }
+
+    /* Top Nav */
+    .nav-bar {
+      background: var(--lefit-surface);
+      height: 48px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--lefit-border);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .nav-left, .nav-right {
+      min-width: 64px;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-right {
+      justify-content: flex-end;
+    }
+
+    .nav-back {
+      border: none;
+      background: none;
+      color: var(--lefit-text-1);
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 6px 2px;
+    }
+
+    .nav-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--lefit-text-1);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-link-btn {
+      border: none;
+      background: var(--lefit-primary-tint);
+      color: var(--lefit-primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    /* Store Context Strip */
+    .identity-bar {
+      background: linear-gradient(90deg, #FFF5F0 0%, #FFF9F5 100%);
+      border-bottom: 1px solid #FFD9CA;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .identity-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .identity-row1 {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .role-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .role-direct {
+      background: var(--lefit-info-tint);
+      color: var(--lefit-info);
+    }
+
+    .role-presale {
+      background: var(--lefit-warning-tint);
+      color: #D46B08;
+    }
+
+    .role-partner {
+      background: var(--lefit-success-tint);
+      color: var(--lefit-success);
+    }
+
+    .identity-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--lefit-text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .identity-sub {
+      font-size: 11px;
+      color: var(--lefit-text-2);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .identity-switch {
+      font-size: 12px;
+      color: var(--lefit-primary);
+      font-weight: 600;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    /* Scrollable Main Content */
+    .main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 16px;
+    }
+
+    /* Search & Filter Sticky Area */
+    .filter-header {
+      background: var(--lefit-surface);
+      padding: 10px 14px 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--lefit-border);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--lefit-bg);
+      border-radius: var(--radius-pill);
+      padding: 0 12px;
+      height: 36px;
+      gap: 8px;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      flex: 1;
+      font-size: 13px;
+      color: var(--lefit-text-1);
+      outline: none;
+    }
+
+    .search-box input::placeholder {
+      color: var(--lefit-text-3);
+    }
+
+    .search-clear {
+      border: none;
+      background: var(--lefit-text-disabled);
+      color: #fff;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      font-size: 11px;
+      line-height: 16px;
+      text-align: center;
+      cursor: pointer;
+      display: none;
+    }
+
+    .cat-tabs {
+      display: flex;
+      gap: 18px;
+      overflow-x: auto;
+      padding: 10px 0 9px;
+      scrollbar-width: none;
+    }
+
+    .cat-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-tab {
+      border: none;
+      background: none;
+      font-size: 13px;
+      color: var(--lefit-text-2);
+      white-space: nowrap;
+      cursor: pointer;
+      position: relative;
+      padding-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .cat-tab.active {
+      color: var(--lefit-primary);
+      font-weight: 600;
+    }
+
+    .cat-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 20%;
+      right: 20%;
+      bottom: 0;
+      height: 2.5px;
+      border-radius: 2px;
+      background: var(--lefit-primary);
+    }
+
+    /* Product List */
+    .product-list {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .product-card {
+      background: var(--lefit-surface);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease;
+    }
+
+    .product-card:active {
+      transform: scale(0.992);
+    }
+
+    .product-card.out-of-stock {
+      opacity: 0.72;
+    }
+
+    .prod-thumb {
+      width: 92px;
+      height: 92px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #F4F5F8;
+    }
+
+    .stock-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .stock-ok {
+      background: rgba(0, 176, 40, 0.92);
+      color: #fff;
+    }
+
+    .stock-low {
+      background: rgba(255, 155, 0, 0.95);
+      color: #fff;
+    }
+
+    .stock-none {
+      background: rgba(83, 79, 99, 0.88);
+      color: #fff;
+    }
+
+    .prod-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .prod-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--lefit-text-1);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.38;
+    }
+
+    .prod-meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+    }
+
+    .tier-tag {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--lefit-primary);
+      background: var(--lefit-primary-tint);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .sku-count-tag {
+      font-size: 10px;
+      color: var(--lefit-text-2);
+      background: var(--lefit-bg);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .prod-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .price-block {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+    }
+
+    .price-yen {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--lefit-primary);
+    }
+
+    .price-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--lefit-primary);
+      line-height: 1;
+    }
+
+    .price-suffix {
+      font-size: 11px;
+      color: var(--lefit-text-3);
+    }
+
+    .add-cart-btn {
+      border: none;
+      background: linear-gradient(90deg, var(--lefit-primary) 0%, var(--lefit-primary-end) 100%);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+    }
+
+    .add-cart-btn.disabled {
+      background: var(--lefit-border);
+      color: var(--lefit-text-3);
+      cursor: not-allowed;
+    }
+
+    .in-cart-dot {
+      position: absolute;
+      top: -5px;
+      right: -4px;
+      background: #1E1F24;
+      color: #fff;
+      font-size: 10px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #fff;
+    }
+
+    /* Bottom Tab Bar */
+    .tab-bar {
+      height: 54px;
+      background: var(--lefit-surface);
+      border-top: 1px solid var(--lefit-border);
+      display: flex;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .tab-item {
+      flex: 1;
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--lefit-text-3);
+      font-size: 11px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .tab-item.active {
+      color: var(--lefit-primary);
+      font-weight: 600;
+    }
+
+    .tab-badge {
+      position: absolute;
+      top: 4px;
+      left: calc(50% + 6px);
+      background: var(--lefit-primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Product Detail Page */
+    .detail-hero {
+      width: 100%;
+      height: 220px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-bottom: 1px solid var(--lefit-border);
+    }
+
+    .detail-card {
+      background: var(--lefit-surface);
+      margin: 10px 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tier-cell {
+      background: var(--lefit-bg);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 4px;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .tier-cell.active {
+      background: var(--lefit-primary-tint);
+      border-color: var(--lefit-primary);
+    }
+
+    .tier-cell-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--lefit-text-1);
+    }
+
+    .tier-cell.active .tier-cell-price {
+      color: var(--lefit-primary);
+    }
+
+    .tier-cell-range {
+      font-size: 11px;
+      color: var(--lefit-text-2);
+      margin-top: 2px;
+    }
+
+    .tier-cell-hit {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 9px;
+      background: var(--lefit-primary);
+      color: #fff;
+      padding: 0 5px;
+      border-radius: 3px;
+    }
+
+    /* Cart Page */
+    .cart-group {
+      background: var(--lefit-surface);
+      margin: 10px 12px;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .cart-group-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--lefit-border);
+    }
+
+    .chk-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--lefit-text-disabled);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .chk-btn.checked {
+      background: var(--lefit-primary);
+      border-color: var(--lefit-primary);
+      color: #fff;
+    }
+
+    .cart-group-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cart-group-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--lefit-text-1);
+    }
+
+    .cart-tier-banner {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .cart-tier-banner.upsell {
+      background: var(--lefit-warning-tint);
+      color: #AD5700;
+    }
+
+    .cart-tier-banner.maxed {
+      background: var(--lefit-success-tint);
+      color: #007A1C;
+    }
+
+    .cart-sku-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px dashed #F0EFF4;
+    }
+
+    .cart-sku-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .cart-sku-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cart-sku-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--lefit-text-1);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cart-sku-sub {
+      font-size: 11px;
+      color: var(--lefit-text-3);
+      margin-top: 2px;
+    }
+
+    .cart-sku-err {
+      font-size: 11px;
+      color: var(--lefit-danger);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .del-sku-btn {
+      border: none;
+      background: none;
+      color: var(--lefit-text-3);
+      font-size: 11px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--lefit-border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .stepper.has-error {
+      border-color: var(--lefit-danger);
+      background: var(--lefit-danger-tint);
+    }
+
+    .step-btn {
+      width: 28px;
+      height: 26px;
+      border: none;
+      background: #F7F8FA;
+      color: var(--lefit-text-1);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .step-btn:disabled {
+      color: var(--lefit-text-disabled);
+      cursor: not-allowed;
+    }
+
+    .step-input {
+      width: 42px;
+      height: 26px;
+      border: none;
+      border-left: 1px solid var(--lefit-border);
+      border-right: 1px solid var(--lefit-border);
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--lefit-text-1);
+      outline: none;
+      background: transparent;
+    }
+
+    .stepper.has-error .step-input {
+      color: var(--lefit-danger);
+    }
+
+    /* Bottom Action Footer */
+    .action-footer {
+      background: var(--lefit-surface);
+      border-top: 1px solid var(--lefit-border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-bar);
+      flex-shrink: 0;
+    }
+
+    .primary-cta {
+      border: none;
+      background: linear-gradient(90deg, var(--lefit-primary) 0%, var(--lefit-primary-end) 100%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      height: 40px;
+      padding: 0 20px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .primary-cta:disabled {
+      background: var(--lefit-text-disabled);
+      cursor: not-allowed;
+    }
+
+    .secondary-cta {
+      border: 1px solid var(--lefit-border);
+      background: #fff;
+      color: var(--lefit-text-1);
+      font-size: 13px;
+      font-weight: 500;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    /* Bottom Sheet / Modal */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(22, 23, 30, 0.52);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .overlay.center-modal {
+      align-items: center;
+      padding: 20px;
+    }
+
+    .sheet {
+      width: 100%;
+      max-height: 86%;
+      background: var(--lefit-surface);
+      border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.18s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--lefit-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .sheet-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--lefit-text-1);
+    }
+
+    .sheet-close {
+      border: none;
+      background: var(--lefit-bg);
+      color: var(--lefit-text-2);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .sheet-body {
+      padding: 12px 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .sheet-footer {
+      padding: 10px 16px 14px;
+      border-top: 1px solid var(--lefit-border);
+      background: var(--lefit-surface);
+      flex-shrink: 0;
+    }
+
+    /* Alert Dialog */
+    .dialog-card {
+      width: 100%;
+      max-width: 320px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px 16px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .dialog-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--lefit-text-1);
+      text-align: center;
+    }
+
+    .dialog-desc {
+      font-size: 13px;
+      color: var(--lefit-text-2);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .dialog-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .dialog-actions button {
+      flex: 1;
+      height: 38px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--lefit-text-2);
+      margin-bottom: 5px;
+    }
+
+    .form-label .req {
+      color: var(--lefit-danger);
+      margin-right: 2px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--lefit-border);
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 13px;
+      color: var(--lefit-text-1);
+      background: #fff;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--lefit-primary);
+    }
+
+    .form-err-text {
+      font-size: 11px;
+      color: var(--lefit-danger);
+      margin-top: 4px;
+    }
+
+    /* Order Cards & Timeline */
+    .order-card {
+      background: var(--lefit-surface);
+      margin: 10px 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .st-pending-approval { background: var(--lefit-warning-tint); color: #D46B08; }
+    .st-pending-pay { background: var(--lefit-primary-tint); color: var(--lefit-primary); }
+    .st-to-ship { background: var(--lefit-info-tint); color: var(--lefit-info); }
+    .st-shipped { background: var(--lefit-success-tint); color: var(--lefit-success); }
+    .st-cancelled { background: var(--lefit-bg); color: var(--lefit-text-3); }
+
+    .timeline {
+      margin-top: 10px;
+      padding-left: 14px;
+      border-left: 2px solid var(--lefit-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tl-item {
+      position: relative;
+    }
+
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -19px;
+      top: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lefit-text-disabled);
+      border: 2px solid #fff;
+    }
+
+    .tl-item.done::before {
+      background: var(--lefit-success);
+    }
+
+    .tl-item.current::before {
+      background: var(--lefit-warning);
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(30, 31, 36, 0.9);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      z-index: 90;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s;
+      max-width: 82%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .empty-state {
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--lefit-text-3);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <!-- Dynamic Header -->
+    <header class="nav-bar" id="navBar"></header>
+
+    <!-- Store Identity Strip (shown on Mall & Cart) -->
+    <div class="identity-bar" id="identityBar" onclick="openIdentitySheet()"></div>
+
+    <!-- Main View Container -->
+    <main class="main-scroll" id="mainView"></main>
+
+    <!-- Dynamic Bottom Footer / TabBar -->
+    <div id="bottomArea"></div>
+
+    <!-- Bottom Sheet Overlay -->
+    <div class="overlay" id="sheetOverlay" onclick="handleOverlayClick(event, 'sheetOverlay')">
+      <div class="sheet" id="sheetContent"></div>
+    </div>
+
+    <!-- Center Dialog Overlay -->
+    <div class="overlay center-modal" id="dialogOverlay" onclick="handleOverlayClick(event, 'dialogOverlay')">
+      <div class="dialog-card" id="dialogContent"></div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toastEl"></div>
+  </div>
+
+  <script>
+    const ZONES = {
+      "西南战区": {
+        cities: ["重庆市", "成都市", "昆明市"],
+        costCenters: ["西南战区-新店预售开业专项预算", "西南战区-市场拓展礼赠预算"]
+      },
+      "华东战区": {
+        cities: ["杭州市", "苏州市", "上海市", "合肥市"],
+        costCenters: ["华东战区-新店预售开业专项预算", "华东战区-直营门店活动预算"]
+      },
+      "华南战区": {
+        cities: ["广州市", "深圳市", "东莞市"],
+        costCenters: ["华南战区-新店预售开业专项预算", "华南战区-区域营销礼赠预算"]
+      },
+      "华北战区": {
+        cities: ["北京市", "济南市", "天津市"],
+        costCenters: ["华北战区-新店预售开业专项预算", "华北战区-门店运营专项预算"]
+      }
+    };
+
+    const REGION_TREE = {
+      "江苏省": { "苏州市": ["工业园区", "姑苏区", "昆山市"], "南京市": ["鼓楼区", "建邺区"] },
+      "重庆市": { "重庆市": ["江北区（观音桥街道）", "渝中区", "南岸区"] },
+      "浙江省": { "杭州市": ["拱墅区", "富阳区（银湖街道）", "余杭区", "西湖区"] },
+      "广东省": { "东莞市": ["东城街道（市辖区标准编码）", "南城街道（市辖区标准编码）", "松山湖园区"], "广州市": ["天河区", "海珠区"] }
+    };
+
+    const state = {
+      route: "mall", // mall | detail | cart | checkout | orders | orderDetail | submitSuccess
+      activeCat: "全部",
+      searchKeyword: "",
+      lowStockThreshold: 20,
+      currentDetailSpuId: null,
+      currentOrderId: null,
+      orderFilter: "all",
+
+      // Current ordering store identity
+      identity: {
+        type: "direct", // direct | presale | partner
+        storeId: "LK051208",
+        storeName: "苏州东环大润发店",
+        zone: "华东战区",
+        city: "苏州市",
+        costCenter: "华东战区-直营门店活动预算"
+      },
+
+      directStores: [
+        { storeId: "LK051208", storeName: "苏州东环大润发店", zone: "华东战区", city: "苏州市", costCenter: "华东战区-直营门店活动预算" },
+        { storeId: "LK057119", storeName: "杭州万通中心直营馆", zone: "华东战区", city: "杭州市", costCenter: "华东战区-直营门店活动预算" }
+      ],
+      partnerStores: [
+        { storeId: "LK051266", storeName: "苏悦汇广场店", zone: "华东战区", city: "苏州市", costCenter: "合伙人门店自采" },
+        { storeId: "LK057188", storeName: "远洋乐堤港精品馆", zone: "华东战区", city: "杭州市", costCenter: "合伙人门店自采" }
+      ],
+      presaleDraft: {
+        storeName: "重庆观音桥阳光世纪Plus馆",
+        zone: "西南战区",
+        city: "重庆市",
+        costCenter: "西南战区-新店预售开业专项预算"
+      },
+
+      addresses: [
+        {
+          id: "addr_1",
+          receiver: "陈店长",
+          phone: "13862058819",
+          province: "江苏省",
+          city: "苏州市",
+          district: "工业园区",
+          detail: "东环路大润发广场3楼乐刻运动",
+          isDefault: true
+        },
+        {
+          id: "addr_2",
+          receiver: "王德金",
+          phone: "13983217706",
+          province: "重庆市",
+          city: "重庆市",
+          district: "江北区（观音桥街道）",
+          detail: "阳光世纪购物中心L4乐刻Plus筹备处",
+          isDefault: false
+        },
+        {
+          id: "addr_3",
+          receiver: "李馆长",
+          phone: "13790126630",
+          province: "广东省",
+          city: "东莞市",
+          district: "东城街道（市辖区标准编码）",
+          detail: "东城万达广场2号门乐刻健身",
+          isDefault: false
+        }
+      ],
+      selectedAddressId: "addr_1",
+
+      products: [
+        {
+          id: "SPU1001",
+          name: "【LELEORANGE】shake fun 运动摇摇杯 600ml",
+          category: "自研周边",
+          colorBg: "#FFF3EB",
+          iconColor: "#FF5A20",
+          iconType: "cup",
+          tiers: [
+            { min: 1, max: 9, label: "1-9件", price: 19.90 },
+            { min: 10, max: 49, label: "10-49件", price: 16.50 },
+            { min: 50, max: 99, label: "50-99件", price: 13.80 },
+            { min: 100, max: Infinity, label: ">=100件", price: 11.50 }
+          ],
+          skus: [
+            { id: "SKU1001_A", name: "活力橙 600ml", stock: 120 },
+            { id: "SKU1001_B", name: "曜石黑 600ml", stock: 95 },
+            { id: "SKU1001_C", name: "冰川白 600ml", stock: 85 },
+            { id: "SKU1001_D", name: "薄荷蓝 600ml", stock: 80 }
+          ]
+        },
+        {
+          id: "SPU1002",
+          name: "【LELEORANGE】25款触控数显筋膜枪（礼赠限量款）",
+          category: "运动器械",
+          colorBg: "#FFF7E6",
+          iconColor: "#D46B08",
+          iconType: "gun",
+          tiers: [
+            { min: 1, max: 9, label: "1-9件", price: 129.00 },
+            { min: 10, max: 49, label: "10-49件", price: 109.00 },
+            { min: 50, max: 99, label: "50-99件", price: 99.00 },
+            { min: 100, max: Infinity, label: ">=100件", price: 89.00 }
+          ],
+          skus: [
+            { id: "SKU1002_A", name: "深空灰（礼盒装）", stock: 6 },
+            { id: "SKU1002_B", name: "流光银（礼盒装）", stock: 4 }
+          ]
+        },
+        {
+          id: "SPU1003",
+          name: "【LELEORANGE】全开合多功能双肩背包",
+          category: "开业礼赠",
+          colorBg: "#EBF3FF",
+          iconColor: "#3E8FFF",
+          iconType: "bag",
+          tiers: [
+            { min: 1, max: 9, label: "1-9件", price: 59.00 },
+            { min: 10, max: 49, label: "10-49件", price: 52.00 },
+            { min: 50, max: 99, label: "50-99件", price: 49.00 },
+            { min: 100, max: Infinity, label: ">=100件", price: 45.00 }
+          ],
+          skus: [
+            { id: "SKU1003_A", name: "经典黑 24L", stock: 160 },
+            { id: "SKU1003_B", name: "旷野绿 24L", stock: 110 },
+            { id: "SKU1003_C", name: "暖沙白 24L", stock: 75 }
+          ]
+        },
+        {
+          id: "SPU1004",
+          name: "乐动city 全国纪念版城市金属勋章",
+          category: "纪念勋章",
+          colorBg: "#F3EEFF",
+          iconColor: "#6E51FF",
+          iconType: "medal",
+          tiers: [
+            { min: 1, max: 9, label: "1-9件", price: 12.90 },
+            { min: 10, max: 49, label: "10-49件", price: 10.90 },
+            { min: 50, max: 99, label: "50-99件", price: 9.00 },
+            { min: 100, max: Infinity, label: ">=100件", price: 7.80 }
+          ],
+          skus: [
+            { id: "SKU1004_HZ", name: "杭州城市限定款", stock: 240 },
+            { id: "SKU1004_CQ", name: "重庆城市限定款", stock: 180 },
+            { id: "SKU1004_SZ", name: "苏州城市限定款", stock: 150 },
+            { id: "SKU1004_BJ", name: "北京城市限定款", stock: 200 },
+            { id: "SKU1004_DG", name: "东莞城市限定款", stock: 0 }
+          ]
+        },
+        {
+          id: "SPU1005",
+          name: "【LELEORANGE】轻装去练速干健身运动毛巾",
+          category: "开业礼赠",
+          colorBg: "#E8F8EC",
+          iconColor: "#00B028",
+          iconType: "towel",
+          tiers: [
+            { min: 1, max: 9, label: "1-9件", price: 15.90 },
+            { min: 10, max: 49, label: "10-49件", price: 13.50 },
+            { min: 50, max: 99, label: "50-99件", price: 11.90 },
+            { min: 100, max: Infinity, label: ">=100件", price: 9.90 }
+          ],
+          skus: [
+            { id: "SKU1005_A", name: "乐刻橙 35×100cm", stock: 300 },
+            { id: "SKU1005_B", name: "深海蓝 35×100cm", stock: 210 },
+            { id: "SKU1005_C", name: "云朵白 35×100cm", stock: 18 }
+          ]
+        },
+        {
+          id: "SPU1006",
+          name: "【集采】HILFIT 经典黑色斜挎运动包",
+          category: "自研周边",
+          colorBg: "#F1F2F6",
+          iconColor: "#8C8A96",
+          iconType: "bag",
+          tiers: [
+            { min: 1, max: 9, label: "1-9件", price: 39.00 },
+            { min: 10, max: 49, label: "10-49件", price: 35.00 },
+            { min: 50, max: 99, label: "50-99件", price: 32.00 },
+            { min: 100, max: Infinity, label: ">=100件", price: 29.00 }
+          ],
+          skus: [
+            { id: "SKU1006_A", name: "经典黑 标准款", stock: 0 }
+          ]
+        }
+      ],
+
+      // Pre-seeded cart showing multi-spec tier calculation ready to inspect or edit
+      cart: [
+        { spuId: "SPU1001", skuId: "SKU1001_A", qty: 25, checked: true },
+        { spuId: "SPU1001", skuId: "SKU1001_B", qty: 25, checked: true },
+        { spuId: "SPU1001", skuId: "SKU1001_C", qty: 25, checked: true },
+        { spuId: "SPU1001", skuId: "SKU1001_D", qty: 25, checked: true }
+      ],
+
+      checkoutRemark: "",
+      simulateConcurrentConflict: false,
+
+      orders: [
+        {
+          id: "JC202612140052",
+          feishuApprovalId: "FS-AP-2026121409",
+          kmErpId: "",
+          logisticsNo: "",
+          createdAt: "2026-12-14 14:20",
+          status: "pending_approval", // pending_approval | pending_pay | to_ship | shipped | cancelled
+          cancelReason: "",
+          identity: {
+            type: "presale",
+            storeId: "",
+            storeName: "重庆观音桥阳光世纪Plus馆",
+            zone: "西南战区",
+            city: "重庆市",
+            costCenter: "西南战区-新店预售开业专项预算"
+          },
+          address: {
+            receiver: "王德金",
+            phone: "13983217706",
+            full: "重庆市 重庆市 江北区（观音桥街道） 阳光世纪购物中心L4乐刻Plus筹备处"
+          },
+          remark: "12月下旬试营业到店办卡礼赠急用",
+          groups: [
+            {
+              spuId: "SPU1005",
+              spuName: "【LELEORANGE】轻装去练速干健身运动毛巾",
+              totalQty: 120,
+              tierLabel: ">=100件",
+              unitPrice: 9.90,
+              items: [
+                { skuId: "SKU1005_A", skuName: "乐刻橙 35×100cm", qty: 60 },
+                { skuId: "SKU1005_B", skuName: "深海蓝 35×100cm", qty: 60 }
+              ]
+            }
+          ],
+          totalAmount: 1188.00
+        },
+        {
+          id: "JC202612130018",
+          feishuApprovalId: "FS-AP-2026121304",
+          kmErpId: "KM-XS-20261213881",
+          logisticsNo: "顺丰速运 SF1682910447218",
+          createdAt: "2026-12-13 11:05",
+          status: "shipped",
+          cancelReason: "",
+          identity: {
+            type: "direct",
+            storeId: "LK051208",
+            storeName: "苏州东环大润发店",
+            zone: "华东战区",
+            city: "苏州市",
+            costCenter: "华东战区-直营门店活动预算"
+          },
+          address: {
+            receiver: "陈店长",
+            phone: "13862058819",
+            full: "江苏省 苏州市 工业园区 东环路大润发广场3楼乐刻运动"
+          },
+          remark: "",
+          groups: [
+            {
+              spuId: "SPU1003",
+              spuName: "【LELEORANGE】全开合多功能双肩背包",
+              totalQty: 50,
+              tierLabel: "50-99件",
+              unitPrice: 49.00,
+              items: [
+                { skuId: "SKU1003_A", skuName: "经典黑 24L", qty: 30 },
+                { skuId: "SKU1003_B", skuName: "旷野绿 24L", qty: 20 }
+              ]
+            }
+          ],
+          totalAmount: 2450.00
+        }
+      ]
+    };
+
+    // Helpers
+    function getSpu(spuId) {
+      return state.products.find(p => p.id === spuId);
+    }
+
+    function getSku(spuId, skuId) {
+      const spu = getSpu(spuId);
+      return spu ? spu.skus.find(s => s.id === skuId) : null;
+    }
+
+    function getSpuTotalStock(spu) {
+      return spu.skus.reduce((sum, s) => sum + s.stock, 0);
+    }
+
+    function getStockState(spu) {
+      const total = getSpuTotalStock(spu);
+      if (total <= 0) return { key: "none", label: "缺货", cls: "stock-none", total: 0 };
+      if (total <= state.lowStockThreshold) return { key: "low", label: `库存紧张 · 剩${total}件`, cls: "stock-low", total };
+      return { key: "ok", label: "有货", cls: "stock-ok", total };
+    }
+
+    function matchTier(spu, totalQty) {
+      const q = Math.max(1, totalQty);
+      let hit = spu.tiers[0];
+      for (const t of spu.tiers) {
+        if (q >= t.min && q <= t.max) {
+          hit = t;
+          break;
+        }
+      }
+      const idx = spu.tiers.indexOf(hit);
+      const next = idx < spu.tiers.length - 1 ? spu.tiers[idx + 1] : null;
+      return { hit, next, idx };
+    }
+
+    function getCartCount() {
+      return state.cart.reduce((sum, item) => sum + item.qty, 0);
+    }
+
+    function getCartSpuQty(spuId, onlyChecked = false) {
+      return state.cart
+        .filter(i => i.spuId === spuId && (!onlyChecked || i.checked))
+        .reduce((s, i) => s + i.qty, 0);
+    }
+
+    function renderProductSvg(type, color) {
+      const icons = {
+        cup: `<svg width="46" height="46" viewBox="0 0 48 48" fill="none"><rect x="14" y="12" width="20" height="28" rx="5" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="2.4"/><path d="M17 12V8C17 6.9 17.9 6 19 6H29C30.1 6 31 6.9 31 8V12" stroke="${color}" stroke-width="2.4"/><line x1="14" y1="20" x2="34" y2="20" stroke="${color}" stroke-width="2"/><circle cx="24" cy="29" r="3.5" fill="${color}"/></svg>`,
+        gun: `<svg width="46" height="46" viewBox="0 0 48 48" fill="none"><rect x="10" y="12" width="24" height="13" rx="4" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="2.4"/><rect x="34" y="15" width="5" height="7" rx="2" fill="${color}"/><path d="M18 25L15 39H23L25 25" fill="${color}" fill-opacity="0.22" stroke="${color}" stroke-width="2.4" stroke-linejoin="round"/></svg>`,
+        bag: `<svg width="46" height="46" viewBox="0 0 48 48" fill="none"><rect x="12" y="14" width="24" height="26" rx="6" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="2.4"/><path d="M19 14V11C19 8.8 20.8 7 23 7H25C27.2 7 29 8.8 29 11V14" stroke="${color}" stroke-width="2.4"/><rect x="17" y="24" width="14" height="9" rx="2.5" stroke="${color}" stroke-width="2"/></svg>`,
+        medal: `<svg width="46" height="46" viewBox="0 0 48 48" fill="none"><path d="M17 8L21 19H27L31 8" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="29" r="10" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="2.4"/><circle cx="24" cy="29" r="4.5" fill="${color}"/></svg>`,
+        towel: `<svg width="46" height="46" viewBox="0 0 48 48" fill="none"><rect x="13" y="10" width="22" height="26" rx="3" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="2.4"/><line x1="13" y1="29" x2="35" y2="29" stroke="${color}" stroke-width="2"/><line x1="17" y1="36" x2="17" y2="40" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/><line x1="24" y1="36" x2="24" y2="40" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/><line x1="31" y1="36" x2="31" y2="40" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/></svg>`
+      };
+      return icons[type] || icons.bag;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastEl");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function navigate(route, param) {
+      if (route === "detail") state.currentDetailSpuId = param;
+      if (route === "orderDetail") state.currentOrderId = param;
+      state.route = route;
+      renderApp();
+      document.getElementById("mainView").scrollTop = 0;
+    }
+
+    // Main Render Dispatcher
+    function renderApp() {
+      renderNavBar();
+      renderIdentityBar();
+      const main = document.getElementById("mainView");
+      const bottom = document.getElementById("bottomArea");
+
+      if (state.route === "mall") {
+        main.innerHTML = renderMallView();
+        bottom.innerHTML = renderTabBar("mall");
+      } else if (state.route === "detail") {
+        main.innerHTML = renderDetailView();
+        bottom.innerHTML = renderDetailFooter();
+      } else if (state.route === "cart") {
+        main.innerHTML = renderCartView();
+        bottom.innerHTML = renderCartFooter() + renderTabBar("cart");
+      } else if (state.route === "checkout") {
+        main.innerHTML = renderCheckoutView();
+        bottom.innerHTML = renderCheckoutFooter();
+      } else if (state.route === "orders") {
+        main.innerHTML = renderOrdersView();
+        bottom.innerHTML = renderTabBar("orders");
+      } else if (state.route === "orderDetail") {
+        main.innerHTML = renderOrderDetailView();
+        bottom.innerHTML = renderOrderDetailFooter();
+      } else if (state.route === "submitSuccess") {
+        main.innerHTML = renderSubmitSuccessView();
+        bottom.innerHTML = "";
+      }
+    }
+
+    function renderNavBar() {
+      const nav = document.getElementById("navBar");
+      const titles = {
+        mall: "乐刻集采大厅",
+        detail: "商品详情",
+        cart: "集采购物车",
+        checkout: state.identity.type === "partner" ? "确认集采订单" : "确认集采审批单",
+        orders: "集采订单记录",
+        orderDetail: "订单与审批详情",
+        submitSuccess: "提交结果"
+      };
+      const showBack = ["detail", "checkout", "orderDetail", "submitSuccess"].includes(state.route);
+      const backTarget = state.route === "checkout" ? "cart" : (state.route === "orderDetail" ? "orders" : "mall");
+
+      nav.innerHTML = `
+        <div class="nav-left">
+          ${showBack ? `<button class="nav-back" onclick="navigate('${backTarget}')">‹ 返回</button>` : `<span style="font-size:12px;color:var(--lefit-text-2);font-weight:500;">店管家</span>`}
+        </div>
+        <div class="nav-title">${titles[state.route] || "乐刻集采大厅"}</div>
+        <div class="nav-right">
+          ${state.route === "mall" ? `<button class="nav-link-btn" onclick="openPresaleQuickEntry()">预售下单</button>` : ""}
+        </div>
+      `;
+    }
+
+    function renderIdentityBar() {
+      const bar = document.getElementById("identityBar");
+      if (!["mall", "cart"].includes(state.route)) {
+        bar.style.display = "none";
+        return;
+      }
+      bar.style.display = "flex";
+      const id = state.identity;
+      const roleMap = {
+        direct: { label: "直营门店", cls: "role-direct", desc: `${id.storeId} · ${id.zone} · 提交走飞书审批` },
+        presale: { label: "预售新店·无编号", cls: "role-presale", desc: `${id.zone} · 归属：${id.costCenter}` },
+        partner: { label: "合伙人门店", cls: "role-partner", desc: `${id.storeId} · 在线实付结算` }
+      };
+      const r = roleMap[id.type];
+      bar.innerHTML = `
+        <div class="identity-main">
+          <div class="identity-row1">
+            <span class="role-chip ${r.cls}">${r.label}</span>
+            <span class="identity-name">${id.storeName}</span>
+          </div>
+          <div class="identity-sub">${r.desc}</div>
+        </div>
+        <div class="identity-switch">切换门店/预售 ›</div>
+      `;
+    }
+
+    function renderMallView() {
+      const cats = ["全部", "自研周边", "开业礼赠", "运动器械", "纪念勋章"];
+      const kw = state.searchKeyword.trim().toLowerCase();
+
+      const filtered = state.products
+        .filter(p => state.activeCat === "全部" || p.category === state.activeCat)
+        .filter(p => !kw || p.name.toLowerCase().includes(kw) || p.id.toLowerCase().includes(kw))
+        .sort((a, b) => {
+          const sa = getSpuTotalStock(a) > 0 ? 1 : 0;
+          const sb = getSpuTotalStock(b) > 0 ? 1 : 0;
+          return sb - sa; // Out-of-stock automatically sinks to bottom
+        });
+
+      const listHtml = filtered.length === 0
+        ? `<div class="empty-state">未找到匹配的集采商品</div>`
+        : filtered.map(p => {
+            const st = getStockState(p);
+            const minPrice = p.tiers[p.tiers.length - 1].price.toFixed(2);
+            const inCartQty = getCartSpuQty(p.id, false);
+            return `
+              <div class="product-card ${st.key === "none" ? "out-of-stock" : ""}" onclick="navigate('detail', '${p.id}')">
+                <div class="prod-thumb" style="background:${p.colorBg}">
+                  <span class="stock-badge ${st.cls}">${st.label}</span>
+                  ${renderProductSvg(p.iconType, p.iconColor)}
+                </div>
+                <div class="prod-info">
+                  <div>
+                    <div class="prod-title">${p.name}</div>
+                    <div class="prod-meta-tags">
+                      <span class="tier-tag">10件享阶梯价</span>
+                      <span class="sku-count-tag">${p.skus.length}款规格可选</span>
+                    </div>
+                  </div>
+                  <div class="prod-bottom">
+                    <div class="price-block">
+                      <span class="price-yen">¥</span>
+                      <span class="price-num">${minPrice}</span>
+                      <span class="price-suffix">起 / 最高¥${p.tiers[0].price.toFixed(1)}</span>
+                    </div>
+                    <button
+                      class="add-cart-btn ${st.key === "none" ? "disabled" : ""}"
+                      onclick="event.stopPropagation(); ${st.key === "none" ? "showToast('该商品暂时缺货')" : `openSkuSheet('${p.id}')`}"
+                    >
+                      ${st.key === "none" ? "暂时缺货" : "选规格"}
+                      ${inCartQty > 0 ? `<span class="in-cart-dot">${inCartQty}</span>` : ""}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+      return `
+        <div class="filter-header">
+          <div class="search-box">
+            <span style="color:var(--lefit-text-3);font-size:13px;">🔍</span>
+            <input
+              type="text"
+              placeholder="搜索商品名称或 SPU 编码（如摇摇杯、筋膜枪）"
+              value="${state.searchKeyword}"
+              oninput="handleSearchInput(this.value)"
+            />
+            <button class="search-clear" style="display:${state.searchKeyword ? "inline-block" : "none"}" onclick="handleSearchInput('')">×</button>
+          </div>
+          <div class="cat-tabs">
+            ${cats.map(c => `<button class="cat-tab ${state.activeCat === c ? "active" : ""}" onclick="selectCategory('${c}')">${c}</button>`).join("")}
+          </div>
+        </div>
+        <div class="product-list">${listHtml}</div>
+      `;
+    }
+
+    function handleSearchInput(val) {
+      state.searchKeyword = val;
+      renderApp();
+      const input = document.querySelector(".search-box input");
+      if (input) {
+        input.focus();
+        input.setSelectionRange(val.length, val.length);
+      }
+    }
+
+    function selectCategory(cat) {
+      state.activeCat = cat;
+      renderApp();
+    }
+
+    function renderDetailView() {
+      const spu = getSpu(state.currentDetailSpuId) || state.products[0];
+      const st = getStockState(spu);
+      const cartQty = getCartSpuQty(spu.id, false);
+      const { hit, next } = matchTier(spu, cartQty || 1);
+
+      return `
+        <div class="detail-hero" style="background:${spu.colorBg}">
+          <span class="stock-badge ${st.cls}" style="top:12px;left:14px;font-size:11px;padding:3px 9px;">${st.label}（可售合计 ${st.total} 件）</span>
+          <div style="transform:scale(1.85)">${renderProductSvg(spu.iconType, spu.iconColor)}</div>
+        </div>
+
+        <div class="detail-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span class="tier-tag">全部规格合计件数共享阶梯单价</span>
+            <span style="font-size:11px;color:var(--lefit-text-3);">编码：${spu.id}</span>
+          </div>
+          <div style="font-size:16px;font-weight:600;margin-top:8px;color:var(--lefit-text-1);">${spu.name}</div>
+
+          <div class="tier-grid">
+            ${spu.tiers.map(t => {
+              const isHit = cartQty > 0 && hit.label === t.label;
+              return `
+                <div class="tier-cell ${isHit ? "active" : ""}">
+                  <div class="tier-cell-price">¥${t.price.toFixed(2)}</div>
+                  <div class="tier-cell-range">${t.label}</div>
+                  ${isHit ? `<span class="tier-cell-hit">当前命中</span>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          ${cartQty > 0 ? `
+            <div class="cart-tier-banner ${next ? "upsell" : "maxed"}" style="margin-top:10px;">
+              <span>购物车已选本品 <b>${cartQty}</b> 件，单价 <b>¥${hit.price.toFixed(2)}</b>/件</span>
+              <span>${next ? `再加 ${next.min - cartQty} 件，每件省 ¥${(hit.price - next.price).toFixed(2)}` : "已享最高阶梯优惠"}</span>
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="detail-card">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;">可选规格与实时可售库存（${spu.skus.length} 款）</div>
+          ${spu.skus.map(s => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F2F1F6;font-size:13px;">
+              <span style="color:${s.stock === 0 ? "var(--lefit-text-3)" : "var(--lefit-text-1)"}">${s.name}</span>
+              <span style="font-size:12px;color:${s.stock === 0 ? "var(--lefit-text-3)" : (s.stock <= 10 ? "var(--lefit-warning)" : "var(--lefit-text-2)")};font-weight:500;">
+                ${s.stock === 0 ? "暂时缺货 (0件)" : `剩余可售 ${s.stock} 件`}
+              </span>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="detail-card" style="font-size:12px;color:var(--lefit-text-2);line-height:1.6;">
+          <div style="font-size:13px;font-weight:600;color:var(--lefit-text-1);margin-bottom:4px;">集采计价与锁库存规则</div>
+          <div>1. 同商品多颜色/多城市规格合并计算总件数，统一适用命中档位单价。</div>
+          <div>2. 提交审批或提交订单时立即锁定可售库存；审批驳回、主动撤回或超时未支付将自动释放库存。</div>
+          <div>3. 价格由系统阶梯规则自动核算，不支持人工改价。</div>
+        </div>
+      `;
+    }
+
+    function renderDetailFooter() {
+      const spu = getSpu(state.currentDetailSpuId) || state.products[0];
+      const st = getStockState(spu);
+      const totalCart = getCartCount();
+      return `
+        <div class="action-footer">
+          <button class="secondary-cta" onclick="navigate('cart')" style="position:relative;">
+            购物车 ${totalCart > 0 ? `(${totalCart})` : ""}
+          </button>
+          <button class="primary-cta" style="flex:1;" ${st.key === "none" ? "disabled" : ""} onclick="openSkuSheet('${spu.id}')">
+            ${st.key === "none" ? "暂时缺货" : "选择多规格加入购物车"}
+          </button>
+        </div>
+      `;
+    }
+
+    // Multi-SKU Batch Picker Sheet
+    let skuDraft = {};
+    let skuSheetSpuId = null;
+
+    function openSkuSheet(spuId) {
+      skuSheetSpuId = spuId;
+      const spu = getSpu(spuId);
+      skuDraft = {};
+      spu.skus.forEach(s => {
+        const existing = state.cart.find(c => c.spuId === spuId && c.skuId === s.id);
+        skuDraft[s.id] = existing ? existing.qty : 0;
+      });
+      renderSkuSheetContent();
+      document.getElementById("sheetOverlay").classList.add("show");
+    }
+
+    function fillFourColorDemo() {
+      const spu = getSpu(skuSheetSpuId);
+      if (!spu) return;
+      spu.skus.forEach(s => {
+        if (s.stock >= 25) skuDraft[s.id] = 25;
+      });
+      renderSkuSheetContent();
+    }
+
+    function updateSkuDraftQty(skuId, rawVal) {
+      const num = rawVal === "" ? 0 : parseInt(rawVal, 10);
+      skuDraft[skuId] = isNaN(num) || num < 0 ? 0 : num;
+      renderSkuSheetContent();
+    }
+
+    function renderSkuSheetContent() {
+      const spu = getSpu(skuSheetSpuId);
+      if (!spu) return;
+      let totalQty = 0;
+      let hasStockError = false;
+
+      spu.skus.forEach(s => {
+        const q = skuDraft[s.id] || 0;
+        totalQty += q;
+        if (q > s.stock) hasStockError = true;
+      });
+
+      const { hit, next } = matchTier(spu, totalQty || 1);
+      const subtotal = totalQty * hit.price;
+
+      let tipBanner = "";
+      if (totalQty === 0) {
+        tipBanner = `<div class="cart-tier-banner upsell"><span>请为所需规格设置采购件数，支持多规格同时加购合并计价</span></div>`;
+      } else if (next) {
+        const diff = next.min - totalQty;
+        const savePerUnit = (hit.price - next.price).toFixed(2);
+        tipBanner = `<div class="cart-tier-banner upsell"><span>再加 <b>${diff}</b> 件，每件省 <b>¥${savePerUnit}</b>（满 ${next.min} 件享 ¥${next.price.toFixed(2)}/件）</span></div>`;
+      } else {
+        tipBanner = `<div class="cart-tier-banner maxed"><span>已命中最高阶梯档位（${hit.label}），享最低单价 <b>¥${hit.price.toFixed(2)}/件</b></span></div>`;
+      }
+
+      const canQuickFill100 = spu.skus.length === 4 && spu.skus.every(s => s.stock >= 25);
+
+      document.getElementById("sheetContent").innerHTML = `
+        <div class="sheet-header">
+          <div class="sheet-title">多规格批量选品计价</div>
+          <button class="sheet-close" onclick="closeSheet()">×</button>
+        </div>
+        <div class="sheet-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="font-size:13px;font-weight:600;color:var(--lefit-text-1);">${spu.name}</div>
+            ${canQuickFill100 ? `<button class="nav-link-btn" onclick="fillFourColorDemo()">填入4色各25件</button>` : ""}
+          </div>
+
+          <div class="tier-grid" style="margin-bottom:10px;">
+            ${spu.tiers.map(t => {
+              const active = totalQty > 0 && hit.label === t.label;
+              return `
+                <div class="tier-cell ${active ? "active" : ""}">
+                  <div class="tier-cell-price">¥${t.price.toFixed(2)}</div>
+                  <div class="tier-cell-range">${t.label}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          ${tipBanner}
+
+          <div style="margin-top:10px;">
+            ${spu.skus.map(s => {
+              const q = skuDraft[s.id] || 0;
+              const over = q > s.stock;
+              const soldOut = s.stock === 0;
+              return `
+                <div style="padding:10px 0;border-bottom:1px solid var(--lefit-border);">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-size:13px;font-weight:500;color:${soldOut ? "var(--lefit-text-3)" : "var(--lefit-text-1)"};">
+                        ${s.name}
+                        ${soldOut ? `<span class="role-chip st-cancelled">缺货</span>` : ""}
+                      </div>
+                      <div style="font-size:11px;color:${s.stock <= 10 && !soldOut ? "var(--lefit-warning)" : "var(--lefit-text-3)"};margin-top:2px;">
+                        剩余可售 ${s.stock} 件
+                      </div>
+                    </div>
+                    <div class="stepper ${over ? "has-error" : ""}">
+                      <button class="step-btn" ${q <= 0 || soldOut ? "disabled" : ""} onclick="updateSkuDraftQty('${s.id}', ${q - 1})">−</button>
+                      <input
+                        class="step-input"
+                        type="number"
+                        min="0"
+                        ${soldOut ? "disabled" : ""}
+                        value="${q}"
+                        oninput="updateSkuDraftQty('${s.id}', this.value)"
+                      />
+                      <button class="step-btn" ${soldOut || q >= s.stock ? "disabled" : ""} onclick="updateSkuDraftQty('${s.id}', ${q + 1})">+</button>
+                    </div>
+                  </div>
+                  ${over ? `<div class="form-err-text">超出可售库存，当前规格最多可购 ${s.stock} 件</div>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+        <div class="sheet-footer">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:12px;">
+            <span>本品合计：<b style="font-size:15px;color:var(--lefit-primary);">${totalQty}</b> 件 ${totalQty > 0 ? `（单价 ¥${hit.price.toFixed(2)}）` : ""}</span>
+            <span>预估小计：<b style="font-size:16px;color:var(--lefit-primary);">¥${subtotal.toFixed(2)}</b></span>
+          </div>
+          <button class="primary-cta" style="width:100%;" ${hasStockError ? "disabled" : ""} onclick="confirmSkuSheet()">
+            ${hasStockError ? "请先修正超库存规格数量" : "确认更新至购物车"}
+          </button>
+        </div>
+      `;
+    }
+
+    function confirmSkuSheet() {
+      const spu = getSpu(skuSheetSpuId);
+      if (!spu) return;
+      // Remove existing items for this SPU and write updated non-zero ones
+      const prevCheckedMap = {};
+      state.cart.filter(c => c.spuId === spu.id).forEach(c => { prevCheckedMap[c.skuId] = c.checked; });
+      state.cart = state.cart.filter(c => c.spuId !== spu.id);
+
+      let addedCount = 0;
+      spu.skus.forEach(s => {
+        const q = skuDraft[s.id] || 0;
+        if (q > 0 && q <= s.stock) {
+          state.cart.push({
+            spuId: spu.id,
+            skuId: s.id,
+            qty: q,
+            checked: prevCheckedMap[s.id] !== undefined ? prevCheckedMap[s.id] : true
+          });
+          addedCount += q;
+        }
+      });
+      closeSheet();
+      renderApp();
+      showToast(addedCount > 0 ? `已更新购物车（本品合计 ${addedCount} 件）` : "已从购物车移除该商品");
+    }
+
+    // Cart View & Logic
+    function getCartGrouped() {
+      const map = new Map();
+      state.cart.forEach(item => {
+        if (!map.has(item.spuId)) map.set(item.spuId, []);
+        map.get(item.spuId).push(item);
+      });
+      const groups = [];
+      map.forEach((items, spuId) => {
+        const spu = getSpu(spuId);
+        if (!spu) return;
+        const checkedQty = items.filter(i => i.checked).reduce((s, i) => s + i.qty, 0);
+        const { hit, next } = matchTier(spu, checkedQty || 1);
+        const allChecked = items.every(i => i.checked);
+        let groupHasStockErr = false;
+        items.forEach(i => {
+          const sku = getSku(spuId, i.skuId);
+          if (i.checked && (!sku || sku.stock === 0 || i.qty > sku.stock)) {
+            groupHasStockErr = true;
+          }
+        });
+        groups.push({
+          spu,
+          items,
+          checkedQty,
+          hit,
+          next,
+          allChecked,
+          subtotal: checkedQty * hit.price,
+          groupHasStockErr
+        });
+      });
+      return groups;
+    }
+
+    function renderCartView() {
+      const groups = getCartGrouped();
+      if (groups.length === 0) {
+        return `
+          <div class="empty-state">
+            <div style="font-size:15px;font-weight:600;color:var(--lefit-text-2);">购物车暂无集采商品</div>
+            <div style="font-size:12px;margin-top:6px;">支持同品多规格合并享阶梯价、跨商品一次提交</div>
+            <button class="primary-cta" style="margin-top:16px;" onclick="navigate('mall')">去集采大厅选品</button>
+          </div>
+        `;
+      }
+
+      return groups.map(g => {
+        const spu = g.spu;
+        let bannerHtml = "";
+        if (g.checkedQty === 0) {
+          bannerHtml = `<div class="cart-tier-banner upsell"><span>未勾选本商品规格，勾选后按本商品合计件数匹配阶梯价</span></div>`;
+        } else if (g.next) {
+          const diff = g.next.min - g.checkedQty;
+          const save = (g.hit.price - g.next.price).toFixed(2);
+          bannerHtml = `
+            <div class="cart-tier-banner upsell" onclick="openSkuSheet('${spu.id}')" style="cursor:pointer;">
+              <span>已选 <b>${g.checkedQty}</b> 件｜命中【${g.hit.label}】<b>¥${g.hit.price.toFixed(2)}</b>/件</span>
+              <span style="font-weight:600;">再凑 ${diff} 件省 ¥${save}/件 ›</span>
+            </div>
+          `;
+        } else {
+          bannerHtml = `
+            <div class="cart-tier-banner maxed">
+              <span>已选 <b>${g.checkedQty}</b> 件｜已命中最高档【${g.hit.label}】</span>
+              <span><b>¥${g.hit.price.toFixed(2)}/件</b></span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="cart-group">
+            <div class="cart-group-header">
+              <button class="chk-btn ${g.allChecked ? "checked" : ""}" onclick="toggleGroupCheck('${spu.id}', ${!g.allChecked})">
+                ${g.allChecked ? "✓" : ""}
+              </button>
+              <div class="cart-group-title-wrap">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+                  <div class="cart-group-title" onclick="navigate('detail', '${spu.id}')">${spu.name}</div>
+                  <button class="nav-link-btn" style="flex-shrink:0;" onclick="openSkuSheet('${spu.id}')">+增补规格</button>
+                </div>
+                ${bannerHtml}
+              </div>
+            </div>
+
+            <div>
+              ${g.items.map(item => {
+                const sku = getSku(spu.id, item.skuId);
+                const stock = sku ? sku.stock : 0;
+                const over = item.qty > stock;
+                return `
+                  <div class="cart-sku-row">
+                    <button class="chk-btn ${item.checked ? "checked" : ""}" onclick="toggleItemCheck('${spu.id}', '${item.skuId}')">
+                      ${item.checked ? "✓" : ""}
+                    </button>
+                    <div class="cart-sku-main">
+                      <div class="cart-sku-name">
+                        <span>${sku ? sku.name : item.skuId}</span>
+                      </div>
+                      <div class="cart-sku-sub">
+                        单价 <b style="color:var(--lefit-primary)">¥${(g.checkedQty > 0 && item.checked ? g.hit.price : spu.tiers[0].price).toFixed(2)}</b> · 剩余可售 ${stock} 件
+                      </div>
+                      ${over ? `<div class="cart-sku-err">库存不足（仅剩 ${stock} 件），请调减数量</div>` : ""}
+                    </div>
+                    <div class="stepper ${over ? "has-error" : ""}">
+                      <button class="step-btn" onclick="changeCartItemQty('${spu.id}', '${item.skuId}', ${item.qty - 1})">−</button>
+                      <input
+                        class="step-input"
+                        type="number"
+                        min="1"
+                        value="${item.qty}"
+                        onchange="changeCartItemQty('${spu.id}', '${item.skuId}', this.value)"
+                      />
+                      <button class="step-btn" ${item.qty >= stock ? "disabled" : ""} onclick="changeCartItemQty('${spu.id}', '${item.skuId}', ${item.qty + 1})">+</button>
+                    </div>
+                    <button class="del-sku-btn" onclick="removeCartItem('${spu.id}', '${item.skuId}')">删除</button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;align-items:baseline;gap:6px;padding-top:8px;border-top:1px solid #F3F2F7;font-size:12px;">
+              <span style="color:var(--lefit-text-2);">本商品小计（${g.checkedQty}件）：</span>
+              <b style="font-size:15px;color:var(--lefit-primary);">¥${g.subtotal.toFixed(2)}</b>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCartFooter() {
+      if (state.cart.length === 0) return "";
+      const groups = getCartGrouped();
+      const allChecked = state.cart.every(i => i.checked);
+      const totalCheckedQty = groups.reduce((s, g) => s + g.checkedQty, 0);
+      const totalAmount = groups.reduce((s, g) => s + g.subtotal, 0);
+      const hasErr = groups.some(g => g.groupHasStockErr);
+
+      return `
+        <div class="action-footer">
+          <div style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="toggleAllCartCheck(${!allChecked})">
+            <span class="chk-btn ${allChecked ? "checked" : ""}">${allChecked ? "✓" : ""}</span>
+            <span style="font-size:12px;color:var(--lefit-text-2);">全选</span>
+          </div>
+          <div style="flex:1;text-align:right;margin-right:4px;">
+            <div style="font-size:13px;">合计：<b style="font-size:17px;color:var(--lefit-primary);">¥${totalAmount.toFixed(2)}</b></div>
+            <div style="font-size:10px;color:var(--lefit-text-3);">共 ${groups.filter(g => g.checkedQty > 0).length} 款商品 · ${totalCheckedQty} 件</div>
+          </div>
+          <button class="primary-cta" ${totalCheckedQty === 0 || hasErr ? "disabled" : ""} onclick="goCheckout()">
+            去结算(${totalCheckedQty})
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleGroupCheck(spuId, checked) {
+      state.cart.filter(i => i.spuId === spuId).forEach(i => { i.checked = checked; });
+      renderApp();
+    }
+
+    function toggleItemCheck(spuId, skuId) {
+      const item = state.cart.find(i => i.spuId === spuId && i.skuId === skuId);
+      if (item) item.checked = !item.checked;
+      renderApp();
+    }
+
+    function toggleAllCartCheck(checked) {
+      state.cart.forEach(i => { i.checked = checked; });
+      renderApp();
+    }
+
+    function changeCartItemQty(spuId, skuId, val) {
+      const n = parseInt(val, 10);
+      if (isNaN(n) || n <= 0) {
+        removeCartItem(spuId, skuId);
+        return;
+      }
+      const item = state.cart.find(i => i.spuId === spuId && i.skuId === skuId);
+      if (item) item.qty = n;
+      renderApp();
+    }
+
+    function removeCartItem(spuId, skuId) {
+      state.cart = state.cart.filter(i => !(i.spuId === spuId && i.skuId === skuId));
+      renderApp();
+      showToast("已删除该规格，同商品阶梯单价已实时重算");
+    }
+
+    function goCheckout() {
+      const groups = getCartGrouped().filter(g => g.checkedQty > 0);
+      if (groups.length === 0) return;
+      navigate("checkout");
+    }
+
+    // Checkout / Submit Approval View
+    function renderCheckoutView() {
+      const id = state.identity;
+      const addr = state.addresses.find(a => a.id === state.selectedAddressId) || state.addresses[0];
+      const groups = getCartGrouped().filter(g => g.checkedQty > 0);
+
+      const roleTitle = id.type === "direct"
+        ? "直营门店集采（走飞书审批 · 免在线支付）"
+        : (id.type === "presale" ? "预售/新开门店集采（暂无门店编号 · 走飞书审批）" : "合伙人门店集采（在线实付结算）");
+
+      return `
+        <div class="detail-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;font-weight:600;color:var(--lefit-primary);">${roleTitle}</span>
+            <button class="nav-link-btn" onclick="openIdentitySheet()">修改主体</button>
+          </div>
+          <div style="margin-top:8px;font-size:13px;line-height:1.65;">
+            <div><b>下单门店：</b>${id.storeName} ${id.storeId ? `（${id.storeId}）` : `<span class="role-chip role-presale">暂无门店编号</span>`}</div>
+            <div><b>战区城市：</b>${id.zone} · ${id.city}</div>
+            <div><b>成本归属：</b>${id.costCenter}</div>
+          </div>
+        </div>
+
+        <div class="detail-card" onclick="openAddressSheet()" style="cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:13px;font-weight:600;">收货地址（四级标准区划直推快麦 ERP）</span>
+            <span style="font-size:12px;color:var(--lefit-primary);font-weight:600;">更换 / 新增 ›</span>
+          </div>
+          ${addr ? `
+            <div style="margin-top:8px;font-size:13px;font-weight:600;">${addr.receiver}　${addr.phone}</div>
+            <div style="margin-top:3px;font-size:12px;color:var(--lefit-text-2);">${addr.province} ${addr.city} ${addr.district} ${addr.detail}</div>
+          ` : `<div style="margin-top:8px;color:var(--lefit-danger);font-size:13px;">请点击新增收货地址</div>`}
+        </div>
+
+        <div class="detail-card">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;">采购商品与阶梯计价明细</div>
+          ${groups.map(g => `
+            <div style="padding:8px 0;border-bottom:1px solid var(--lefit-border);">
+              <div style="font-size:13px;font-weight:600;">${g.spu.name}</div>
+              <div style="font-size:11px;color:var(--lefit-primary);margin-top:2px;">
+                本商品合计 ${g.checkedQty} 件 → 命中【${g.hit.label}】档位，单价 ¥${g.hit.price.toFixed(2)}/件
+              </div>
+              <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                ${g.items.filter(i => i.checked).map(i => {
+                  const sku = getSku(g.spu.id, i.skuId);
+                  return `
+                    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--lefit-text-2);">
+                      <span>· ${sku ? sku.name : i.skuId}</span>
+                      <span>× ${i.qty} 件（¥${(i.qty * g.hit.price).toFixed(2)}）</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `).join("")}
+
+          <div class="form-group" style="margin-top:10px;margin-bottom:0;">
+            <label class="form-label">采购用途 / 订单备注（选填）</label>
+            <input
+              class="form-control"
+              type="text"
+              maxlength="200"
+              placeholder="如：新店试营业办卡抽礼、门店周年庆物料"
+              value="${state.checkoutRemark}"
+              oninput="state.checkoutRemark = this.value"
+            />
+          </div>
+        </div>
+
+        <div class="detail-card" style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;">
+          <div style="font-size:12px;color:var(--lefit-text-2);">模拟提交瞬间被他店抢光尾货（二次校验拦截测试）</div>
+          <input type="checkbox" ${state.simulateConcurrentConflict ? "checked" : ""} onchange="state.simulateConcurrentConflict = this.checked" style="width:18px;height:18px;accent-color:var(--lefit-primary);" />
+        </div>
+      `;
+    }
+
+    function renderCheckoutFooter() {
+      const groups = getCartGrouped().filter(g => g.checkedQty > 0);
+      const totalAmount = groups.reduce((s, g) => s + g.subtotal, 0);
+      const btnText = state.identity.type === "partner" ? "提交订单并支付" : "提交飞书审批（锁库存）";
+
+      return `
+        <div class="action-footer">
+          <div>
+            <div style="font-size:12px;color:var(--lefit-text-2);">订单总额</div>
+            <div style="font-size:18px;font-weight:700;color:var(--lefit-primary);">¥${totalAmount.toFixed(2)}</div>
+          </div>
+          <button class="primary-cta" onclick="submitOrder()">${btnText}</button>
+        </div>
+      `;
+    }
+
+    function submitOrder() {
+      const addr = state.addresses.find(a => a.id === state.selectedAddressId);
+      if (!addr) {
+        showToast("请先选择或新增收货地址");
+        return;
+      }
+      const groups = getCartGrouped().filter(g => g.checkedQty > 0);
+      if (groups.length === 0) return;
+
+      // Atomic secondary stock check
+      const insufficientList = [];
+      groups.forEach(g => {
+        g.items.filter(i => i.checked).forEach(i => {
+          const sku = getSku(g.spu.id, i.skuId);
+          const effectiveStock = state.simulateConcurrentConflict ? Math.max(0, i.qty - 2) : (sku ? sku.stock : 0);
+          if (i.qty > effectiveStock) {
+            insufficientList.push(`${g.spu.name.slice(0, 14)}… - ${sku ? sku.name : i.skuId}（剩余 ${effectiveStock} 件，请求 ${i.qty} 件）`);
+          }
+        });
+      });
+
+      if (insufficientList.length > 0) {
+        openDialog({
+          title: "手慢了，部分规格库存不足",
+          desc: `提交时二次并发校验未通过，未锁定任何库存：<br/><br/><span style="color:var(--lefit-danger);font-weight:600;">${insufficientList.join("<br/>")}</span><br/><br/>请返回购物车调整数量后再提交。`,
+          confirmText: "返回购物车修改",
+          onConfirm: () => {
+            state.simulateConcurrentConflict = false;
+            closeDialog();
+            navigate("cart");
+          }
+        });
+        return;
+      }
+
+      // Deduct available stock (move to pre-occupied!)
+      groups.forEach(g => {
+        g.items.filter(i => i.checked).forEach(i => {
+          const sku = getSku(g.spu.id, i.skuId);
+          if (sku) sku.stock -= i.qty;
+        });
+      });
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const timeStr = `2026-12-14 ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const rand = String(Math.floor(1000 + Math.random() * 9000));
+      const orderId = `JC20261214${rand}`;
+      const isPartner = state.identity.type === "partner";
+
+      const newOrder = {
+        id: orderId,
+        feishuApprovalId: isPartner ? "" : `FS-AP-20261214${rand.slice(0, 2)}`,
+        kmErpId: "",
+        logisticsNo: "",
+        createdAt: timeStr,
+        status: isPartner ? "pending_pay" : "pending_approval",
+        cancelReason: "",
+        identity: { ...state.identity },
+        address: {
+          receiver: addr.receiver,
+          phone: addr.phone,
+          full: `${addr.province} ${addr.city} ${addr.district} ${addr.detail}`
+        },
+        remark: state.checkoutRemark,
+        groups: groups.map(g => ({
+          spuId: g.spu.id,
+          spuName: g.spu.name,
+          totalQty: g.checkedQty,
+          tierLabel: g.hit.label,
+          unitPrice: g.hit.price,
+          items: g.items.filter(i => i.checked).map(i => ({
+            skuId: i.skuId,
+            skuName: getSku(g.spu.id, i.skuId)?.name || i.skuId,
+            qty: i.qty
+          }))
+        })),
+        totalAmount: groups.reduce((s, g) => s + g.subtotal, 0)
+      };
+
+      // Clear checked items from cart
+      state.cart = state.cart.filter(i => !i.checked);
+      state.checkoutRemark = "";
+      state.orders.unshift(newOrder);
+      state.currentOrderId = orderId;
+
+      if (isPartner) {
+        openPartnerPayDialog(newOrder);
+      } else {
+        navigate("submitSuccess");
+      }
+    }
+
+    function openPartnerPayDialog(order) {
+      openDialog({
+        title: "在线收银台（合伙人自采）",
+        desc: `下单门店：<b>${order.identity.storeName}</b><br/>订单号：${order.id}<br/>应付总额：<b style="color:var(--lefit-primary);font-size:16px;">¥${order.totalAmount.toFixed(2)}</b><br/><span style="font-size:11px;color:var(--lefit-text-3);">已为您预占库存，30分钟未支付将自动关单并释放库存</span>`,
+        cancelText: "暂不支付",
+        confirmText: "确认支付",
+        onCancel: () => {
+          closeDialog();
+          navigate("orderDetail", order.id);
+        },
+        onConfirm: () => {
+          order.status = "to_ship";
+          order.kmErpId = `KM-XS-${order.id.slice(-6)}`;
+          closeDialog();
+          showToast("支付成功，已自动生成销售单推送快麦 ERP");
+          navigate("orderDetail", order.id);
+        }
+      });
+    }
+
+    function renderSubmitSuccessView() {
+      const order = state.orders.find(o => o.id === state.currentOrderId) || state.orders[0];
+      return `
+        <div class="detail-card" style="text-align:center;padding:26px 18px;margin-top:16px;">
+          <div style="width:52px;height:52px;border-radius:50%;background:var(--lefit-success-tint);color:var(--lefit-success);font-size:26px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">✓</div>
+          <div style="font-size:16px;font-weight:600;margin-top:12px;">集采申请已提交飞书审批</div>
+          <div style="font-size:12px;color:var(--lefit-text-2);margin-top:6px;line-height:1.6;">
+            已为您锁定商品库存；城市长及总部审批通过后，系统将在 1 分钟内自动推送快麦 ERP 安排发货。
+          </div>
+
+          <div style="background:var(--lefit-bg);border-radius:8px;padding:10px 12px;margin-top:14px;text-align:left;font-size:12px;line-height:1.7;">
+            <div><b>集采订单号：</b>${order.id}</div>
+            <div><b>飞书审批单：</b>${order.feishuApprovalId}</div>
+            <div><b>下单主体：</b>${order.identity.storeName} ${order.identity.type === "presale" ? "（预售无编号）" : `（${order.identity.storeId}）`}</div>
+            <div><b>成本归属：</b>${order.identity.costCenter}</div>
+            <div><b>申请总额：</b><b style="color:var(--lefit-primary);">¥${order.totalAmount.toFixed(2)}</b></div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:18px;">
+            <button class="secondary-cta" style="flex:1;" onclick="navigate('mall')">返回集采大厅</button>
+            <button class="primary-cta" style="flex:1;" onclick="navigate('orderDetail', '${order.id}')">查看审批与订单</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Orders List & Detail
+    function getStatusMeta(status) {
+      const map = {
+        pending_approval: { label: "待飞书审批（已锁库存）", cls: "st-pending-approval" },
+        pending_pay: { label: "待在线支付（已锁库存）", cls: "st-pending-pay" },
+        to_ship: { label: "待发货（已推快麦ERP）", cls: "st-to-ship" },
+        shipped: { label: "已发货", cls: "st-shipped" },
+        cancelled: { label: "已取消（已释放库存）", cls: "st-cancelled" }
+      };
+      return map[status] || map.pending_approval;
+    }
+
+    function renderOrdersView() {
+      const filters = [
+        { key: "all", label: "全部" },
+        { key: "pending_approval", label: "待审批" },
+        { key: "pending_pay", label: "待付款" },
+        { key: "to_ship", label: "待发货" },
+        { key: "shipped", label: "已发货" },
+        { key: "cancelled", label: "已取消" }
+      ];
+
+      const list = state.orders.filter(o => state.orderFilter === "all" || o.status === state.orderFilter);
+
+      return `
+        <div class="filter-header" style="padding-top:4px;">
+          <div class="cat-tabs">
+            ${filters.map(f => `<button class="cat-tab ${state.orderFilter === f.key ? "active" : ""}" onclick="state.orderFilter='${f.key}';renderApp();">${f.label}</button>`).join("")}
+          </div>
+        </div>
+
+        ${list.length === 0 ? `<div class="empty-state">暂无对应状态的集采订单</div>` : list.map(o => {
+          const st = getStatusMeta(o.status);
+          const totalItems = o.groups.reduce((s, g) => s + g.totalQty, 0);
+          return `
+            <div class="order-card" onclick="navigate('orderDetail', '${o.id}')">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:12px;color:var(--lefit-text-2);font-weight:500;">${o.id}</span>
+                <span class="status-pill ${st.cls}">${st.label}</span>
+              </div>
+              <div style="margin-top:6px;font-size:13px;font-weight:600;">
+                ${o.identity.type === "presale" ? `<span class="role-chip role-presale">预售</span> ` : ""}
+                ${o.identity.storeName}
+              </div>
+              <div style="margin-top:6px;background:var(--lefit-bg);border-radius:6px;padding:8px 10px;font-size:12px;color:var(--lefit-text-2);">
+                ${o.groups.map(g => `<div>${g.spuName} · 合计 ${g.totalQty} 件（¥${g.unitPrice.toFixed(2)}/件）</div>`).join("")}
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;">
+                <span style="color:var(--lefit-text-3);">${o.createdAt}</span>
+                <span>共 ${totalItems} 件　合计 <b style="font-size:15px;color:var(--lefit-primary);">¥${o.totalAmount.toFixed(2)}</b></span>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function renderOrderDetailView() {
+      const o = state.orders.find(x => x.id === state.currentOrderId) || state.orders[0];
+      const st = getStatusMeta(o.status);
+      const isApprovalFlow = o.identity.type !== "partner";
+
+      return `
+        <div class="detail-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:15px;font-weight:700;">${st.label}</span>
+            <span style="font-size:11px;color:var(--lefit-text-3);">${o.createdAt}</span>
+          </div>
+          ${o.cancelReason ? `<div style="margin-top:6px;font-size:12px;color:var(--lefit-danger);">原因：${o.cancelReason}（预占库存已全额自动回补可售池）</div>` : ""}
+          ${o.logisticsNo ? `<div style="margin-top:8px;padding:8px 10px;background:var(--lefit-success-tint);color:#007A1C;border-radius:6px;font-size:12px;font-weight:500;">物流信息：${o.logisticsNo}</div>` : ""}
+        </div>
+
+        ${isApprovalFlow ? `
+          <div class="detail-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:13px;font-weight:600;">飞书审批与快麦 ERP 出单流转</span>
+              <span style="font-size:11px;color:var(--lefit-info);">${o.feishuApprovalId}</span>
+            </div>
+            <div class="timeline">
+              <div class="tl-item done">
+                <div style="font-size:12px;font-weight:600;">申请人提交集采单（已原子预占库存）</div>
+                <div style="font-size:11px;color:var(--lefit-text-3);">${o.createdAt} · 锁定阶梯成交单价</div>
+              </div>
+              <div class="tl-item ${["to_ship", "shipped"].includes(o.status) ? "done" : (o.status === "pending_approval" ? "current" : "")}">
+                <div style="font-size:12px;font-weight:600;">城市长 & 总部集采飞书审批</div>
+                <div style="font-size:11px;color:var(--lefit-text-3);">
+                  ${o.status === "pending_approval" ? "审批中（支持下方撤回或模拟审批回调）" : (o.status === "cancelled" ? o.cancelReason : "已审批通过")}
+                </div>
+              </div>
+              <div class="tl-item ${["to_ship", "shipped"].includes(o.status) ? "done" : ""}">
+                <div style="font-size:12px;font-weight:600;">自动推送快麦 ERP 生成销售单（&lt;=1分钟）</div>
+                <div style="font-size:11px;color:var(--lefit-text-3);">${o.kmErpId ? `快麦销售单号：${o.kmErpId}` : "待审批通过后自动触发"}</div>
+              </div>
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="detail-card">
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px;">下单主体与成本归属凭证</div>
+          <div style="font-size:12px;color:var(--lefit-text-2);line-height:1.75;">
+            <div><b>集采订单号：</b>${o.id}</div>
+            <div><b>下单门店：</b>${o.identity.storeName} ${o.identity.storeId ? `（${o.identity.storeId}）` : `<span class="role-chip role-presale">暂无门店编号（建店后自动回填）</span>`}</div>
+            <div><b>所属战区：</b>${o.identity.zone} · ${o.identity.city}</div>
+            <div><b>成本归属：</b>${o.identity.costCenter}</div>
+            <div><b>收货信息：</b>${o.address.receiver} ${o.address.phone}<br/>${o.address.full}</div>
+            ${o.remark ? `<div><b>采购备注：</b>${o.remark}</div>` : ""}
+          </div>
+        </div>
+
+        <div class="detail-card">
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px;">商品多规格阶梯成交明细（快照锁定）</div>
+          ${o.groups.map(g => `
+            <div style="padding:8px 0;border-bottom:1px solid var(--lefit-border);">
+              <div style="font-size:13px;font-weight:600;">${g.spuName}</div>
+              <div style="font-size:11px;color:var(--lefit-primary);margin-top:2px;">合计 ${g.totalQty} 件 · 命中【${g.tierLabel}】 · 成交单价 ¥${g.unitPrice.toFixed(2)}/件</div>
+              ${g.items.map(it => `
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--lefit-text-2);margin-top:4px;">
+                  <span>· ${it.skuName}</span>
+                  <span>× ${it.qty} 件</span>
+                </div>
+              `).join("")}
+            </div>
+          `).join("")}
+          <div style="display:flex;justify-content:space-between;padding-top:10px;font-size:14px;font-weight:700;">
+            <span>订单合计金额</span>
+            <span style="color:var(--lefit-primary);">¥${o.totalAmount.toFixed(2)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOrderDetailFooter() {
+      const o = state.orders.find(x => x.id === state.currentOrderId);
+      if (!o) return "";
+      if (o.status === "pending_approval") {
+        return `
+          <div class="action-footer" style="justify-content:flex-end;gap:8px;">
+            <button class="secondary-cta" onclick="releaseOrderStock('${o.id}', '申请人主动撤回审批')">撤回申请（释放库存）</button>
+            <button class="secondary-cta" style="color:var(--lefit-danger);border-color:#FFCCC7;" onclick="releaseOrderStock('${o.id}', '飞书审批驳回')">模拟驳回</button>
+            <button class="primary-cta" style="padding:0 14px;" onclick="approveOrderToErp('${o.id}')">模拟审批通过推ERP</button>
+          </div>
+        `;
+      }
+      if (o.status === "pending_pay") {
+        return `
+          <div class="action-footer" style="justify-content:flex-end;gap:8px;">
+            <button class="secondary-cta" onclick="releaseOrderStock('${o.id}', '取消待支付订单')">取消订单（释放库存）</button>
+            <button class="primary-cta" onclick="openPartnerPayDialog(state.orders.find(x=>x.id==='${o.id}'))">立即支付</button>
+          </div>
+        `;
+      }
+      return "";
+    }
+
+    function releaseOrderStock(orderId, reason) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o || o.status === "cancelled") return;
+      let releasedTotal = 0;
+      o.groups.forEach(g => {
+        g.items.forEach(it => {
+          const sku = getSku(g.spuId, it.skuId);
+          if (sku) {
+            sku.stock += it.qty;
+            releasedTotal += it.qty;
+          }
+        });
+      });
+      o.status = "cancelled";
+      o.cancelReason = reason;
+      renderApp();
+      showToast(`${reason}：已自动回补 ${releasedTotal} 件可售库存`);
+    }
+
+    function approveOrderToErp(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      o.status = "to_ship";
+      o.kmErpId = `KM-XS-${orderId.slice(-6)}`;
+      renderApp();
+      showToast("飞书审批通过！已自动生成销售单推送快麦 ERP");
+    }
+
+    // Store Identity & Presale Switcher Sheet
+    let tempIdentityTab = "direct";
+
+    function openPresaleQuickEntry() {
+      tempIdentityTab = "presale";
+      renderIdentitySheetContent();
+      document.getElementById("sheetOverlay").classList.add("show");
+    }
+
+    function openIdentitySheet() {
+      tempIdentityTab = state.identity.type;
+      renderIdentitySheetContent();
+      document.getElementById("sheetOverlay").classList.add("show");
+    }
+
+    function renderIdentitySheetContent() {
+      const p = state.presaleDraft;
+      const zoneObj = ZONES[p.zone] || ZONES["西南战区"];
+
+      let bodyHtml = "";
+      if (tempIdentityTab === "direct") {
+        bodyHtml = state.directStores.map(s => `
+          <div onclick="selectExistingStore('direct', '${s.storeId}')" style="padding:12px;border:1.5px solid ${state.identity.type === "direct" && state.identity.storeId === s.storeId ? "var(--lefit-primary)" : "var(--lefit-border)"};border-radius:10px;margin-bottom:8px;cursor:pointer;background:${state.identity.type === "direct" && state.identity.storeId === s.storeId ? "var(--lefit-primary-tint)" : "#fff"};">
+            <div style="font-size:14px;font-weight:600;">${s.storeName} <span style="font-size:12px;color:var(--lefit-text-2);">(${s.storeId})</span></div>
+            <div style="font-size:11px;color:var(--lefit-text-2);margin-top:3px;">${s.zone} · ${s.city} ｜ 结算方式：飞书审批出单（免在线支付）</div>
+          </div>
+        `).join("");
+      } else if (tempIdentityTab === "partner") {
+        bodyHtml = state.partnerStores.map(s => `
+          <div onclick="selectExistingStore('partner', '${s.storeId}')" style="padding:12px;border:1.5px solid ${state.identity.type === "partner" && state.identity.storeId === s.storeId ? "var(--lefit-primary)" : "var(--lefit-border)"};border-radius:10px;margin-bottom:8px;cursor:pointer;background:${state.identity.type === "partner" && state.identity.storeId === s.storeId ? "var(--lefit-primary-tint)" : "#fff"};">
+            <div style="font-size:14px;font-weight:600;">${s.storeName} <span style="font-size:12px;color:var(--lefit-text-2);">(${s.storeId})</span></div>
+            <div style="font-size:11px;color:var(--lefit-text-2);margin-top:3px;">${s.zone} · ${s.city} ｜ 结算方式：在线实付结算</div>
+          </div>
+        `).join("");
+      } else {
+        bodyHtml = `
+          <div style="background:var(--lefit-warning-tint);color:#AD5700;padding:8px 10px;border-radius:8px;font-size:12px;margin-bottom:12px;">
+            适用于已签约筹建、尚无正式门店编号的新开门店；提交后走飞书审批出单，正式门店编号生成后自动回填历史订单。
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span class="req">*</span>预售 / 筹建门店名称</label>
+            <input class="form-control" id="presaleNameInput" type="text" placeholder="请输入筹建门店名称（2-50字）" value="${p.storeName}" oninput="state.presaleDraft.storeName = this.value" />
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span class="req">*</span>所属战区</label>
+            <select class="form-control" onchange="handlePresaleZoneChange(this.value)">
+              ${Object.keys(ZONES).map(z => `<option value="${z}" ${p.zone === z ? "selected" : ""}>${z}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span class="req">*</span>所属城市</label>
+            <select class="form-control" onchange="state.presaleDraft.city = this.value">
+              ${zoneObj.cities.map(c => `<option value="${c}" ${p.city === c ? "selected" : ""}>${c}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span class="req">*</span>成本 / 预算归属（随战区联动）</label>
+            <select class="form-control" onchange="state.presaleDraft.costCenter = this.value">
+              ${zoneObj.costCenters.map(cc => `<option value="${cc}" ${p.costCenter === cc ? "selected" : ""}>${cc}</option>`).join("")}
+            </select>
+          </div>
+          <button class="primary-cta" style="width:100%;margin-top:4px;" onclick="confirmPresaleIdentity()">确认以预售新店身份下单</button>
+        `;
+      }
+
+      document.getElementById("sheetContent").innerHTML = `
+        <div class="sheet-header">
+          <div class="sheet-title">选择下单门店 / 预售新店提报</div>
+          <button class="sheet-close" onclick="closeSheet()">×</button>
+        </div>
+        <div class="sheet-body">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--lefit-bg);padding:4px;border-radius:10px;margin-bottom:14px;">
+            <button onclick="tempIdentityTab='direct';renderIdentitySheetContent();" style="height:32px;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;background:${tempIdentityTab === "direct" ? "#fff" : "transparent"};color:${tempIdentityTab === "direct" ? "var(--lefit-primary)" : "var(--lefit-text-2)"};">直营门店</button>
+            <button onclick="tempIdentityTab='presale';renderIdentitySheetContent();" style="height:32px;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;background:${tempIdentityTab === "presale" ? "#fff" : "transparent"};color:${tempIdentityTab === "presale" ? "var(--lefit-primary)" : "var(--lefit-text-2)"};">暂无编号(预售)</button>
+            <button onclick="tempIdentityTab='partner';renderIdentitySheetContent();" style="height:32px;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;background:${tempIdentityTab === "partner" ? "#fff" : "transparent"};color:${tempIdentityTab === "partner" ? "var(--lefit-primary)" : "var(--lefit-text-2)"};">合伙人门店</button>
+          </div>
+          ${bodyHtml}
+        </div>
+      `;
+    }
+
+    function handlePresaleZoneChange(zone) {
+      state.presaleDraft.zone = zone;
+      state.presaleDraft.city = ZONES[zone].cities[0];
+      state.presaleDraft.costCenter = ZONES[zone].costCenters[0];
+      renderIdentitySheetContent();
+    }
+
+    function selectExistingStore(type, storeId) {
+      const pool = type === "direct" ? state.directStores : state.partnerStores;
+      const found = pool.find(s => s.storeId === storeId);
+      if (!found) return;
+      state.identity = { type, ...found };
+      closeSheet();
+      renderApp();
+      showToast(`已切换为：${found.storeName}（购物车商品已保留）`);
+    }
+
+    function confirmPresaleIdentity() {
+      const name = state.presaleDraft.storeName.trim();
+      if (name.length < 2) {
+        showToast("请填写至少 2 个字的预售门店名称");
+        return;
+      }
+      state.identity = {
+        type: "presale",
+        storeId: "",
+        storeName: name,
+        zone: state.presaleDraft.zone,
+        city: state.presaleDraft.city,
+        costCenter: state.presaleDraft.costCenter
+      };
+      state.selectedAddressId = "addr_2";
+      closeSheet();
+      renderApp();
+      showToast(`已切换为预售新店：${name}`);
+    }
+
+    // In-Page 4-Level Address Sheet
+    let addingNewAddr = false;
+    let addrForm = {
+      receiver: "",
+      phone: "",
+      province: "广东省",
+      city: "东莞市",
+      district: "东城街道（市辖区标准编码）",
+      detail: ""
+    };
+
+    function openAddressSheet() {
+      addingNewAddr = false;
+      renderAddressSheetContent();
+      document.getElementById("sheetOverlay").classList.add("show");
+    }
+
+    function renderAddressSheetContent() {
+      if (!addingNewAddr) {
+        document.getElementById("sheetContent").innerHTML = `
+          <div class="sheet-header">
+            <div class="sheet-title">选择收货地址</div>
+            <button class="sheet-close" onclick="closeSheet()">×</button>
+          </div>
+          <div class="sheet-body">
+            ${state.addresses.map(a => `
+              <div onclick="state.selectedAddressId='${a.id}';closeSheet();renderApp();" style="padding:12px;border:1.5px solid ${state.selectedAddressId === a.id ? "var(--lefit-primary)" : "var(--lefit-border)"};border-radius:10px;margin-bottom:8px;cursor:pointer;background:${state.selectedAddressId === a.id ? "var(--lefit-primary-tint)" : "#fff"};">
+                <div style="font-size:13px;font-weight:600;">${a.receiver}　${a.phone}</div>
+                <div style="font-size:12px;color:var(--lefit-text-2);margin-top:3px;">${a.province} ${a.city} ${a.district} ${a.detail}</div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="sheet-footer">
+            <button class="primary-cta" style="width:100%;" onclick="addingNewAddr=true;renderAddressSheetContent();">+ 页内新增收货地址（含省市区四级校验）</button>
+          </div>
+        `;
+      } else {
+        const citiesObj = REGION_TREE[addrForm.province] || {};
+        const cities = Object.keys(citiesObj);
+        const districts = citiesObj[addrForm.city] || [];
+        document.getElementById("sheetContent").innerHTML = `
+          <div class="sheet-header">
+            <div class="sheet-title">新增收货地址</div>
+            <button class="sheet-close" onclick="addingNewAddr=false;renderAddressSheetContent();">‹</button>
+          </div>
+          <div class="sheet-body">
+            <div class="form-group">
+              <label class="form-label"><span class="req">*</span>收货人姓名</label>
+              <input class="form-control" type="text" placeholder="请输入收货人姓名" value="${addrForm.receiver}" oninput="addrForm.receiver=this.value" />
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span class="req">*</span>收货人手机号</label>
+              <input class="form-control" type="tel" maxlength="11" placeholder="请输入11位手机号" value="${addrForm.phone}" oninput="addrForm.phone=this.value" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="form-group">
+                <label class="form-label"><span class="req">*</span>省份</label>
+                <select class="form-control" onchange="handleAddrProvChange(this.value)">
+                  ${Object.keys(REGION_TREE).map(pr => `<option value="${pr}" ${addrForm.province === pr ? "selected" : ""}>${pr}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label"><span class="req">*</span>城市</label>
+                <select class="form-control" onchange="handleAddrCityChange(this.value)">
+                  ${cities.map(ct => `<option value="${ct}" ${addrForm.city === ct ? "selected" : ""}>${ct}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span class="req">*</span>区 / 县 / 街道（快麦 ERP 必填区划）</label>
+              <select class="form-control" onchange="addrForm.district=this.value">
+                ${districts.map(d => `<option value="${d}" ${addrForm.district === d ? "selected" : ""}>${d}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span class="req">*</span>详细门牌地址</label>
+              <input class="form-control" type="text" placeholder="街道、商场楼层及门店名称" value="${addrForm.detail}" oninput="addrForm.detail=this.value" />
+            </div>
+          </div>
+          <div class="sheet-footer">
+            <button class="primary-cta" style="width:100%;" onclick="saveNewAddress()">保存并使用该地址</button>
+          </div>
+        `;
+      }
+    }
+
+    function handleAddrProvChange(prov) {
+      addrForm.province = prov;
+      const cities = Object.keys(REGION_TREE[prov]);
+      addrForm.city = cities[0];
+      addrForm.district = REGION_TREE[prov][cities[0]][0];
+      renderAddressSheetContent();
+    }
+
+    function handleAddrCityChange(city) {
+      addrForm.city = city;
+      addrForm.district = REGION_TREE[addrForm.province][city][0];
+      renderAddressSheetContent();
+    }
+
+    function saveNewAddress() {
+      if (!addrForm.receiver.trim() || !/^1\d{10}$/.test(addrForm.phone.trim()) || !addrForm.detail.trim()) {
+        showToast("请完整填写收货人、11位手机号及详细地址");
+        return;
+      }
+      const id = "addr_" + Date.now();
+      state.addresses.unshift({ id, ...addrForm });
+      state.selectedAddressId = id;
+      addrForm = { receiver: "", phone: "", province: "广东省", city: "东莞市", district: "东城街道（市辖区标准编码）", detail: "" };
+      closeSheet();
+      renderApp();
+      showToast("收货地址已保存并完成四级区划校验");
+    }
+
+    function renderTabBar(active) {
+      const cartQty = getCartCount();
+      const pendingOrders = state.orders.filter(o => o.status === "pending_approval" || o.status === "pending_pay").length;
+      return `
+        <nav class="tab-bar">
+          <button class="tab-item ${active === "mall" ? "active" : ""}" onclick="navigate('mall')">
+            <span style="font-size:17px;">🏬</span>
+            <span>集采大厅</span>
+          </button>
+          <button class="tab-item ${active === "cart" ? "active" : ""}" onclick="navigate('cart')">
+            <span style="font-size:17px;">🛒</span>
+            <span>购物车</span>
+            ${cartQty > 0 ? `<span class="tab-badge">${cartQty}</span>` : ""}
+          </button>
+          <button class="tab-item ${active === "orders" ? "active" : ""}" onclick="navigate('orders')">
+            <span style="font-size:17px;">📋</span>
+            <span>集采订单</span>
+            ${pendingOrders > 0 ? `<span class="tab-badge">${pendingOrders}</span>` : ""}
+          </button>
+        </nav>
+      `;
+    }
+
+    function closeSheet() {
+      document.getElementById("sheetOverlay").classList.remove("show");
+    }
+
+    let currentDialogHandlers = {};
+    function openDialog({ title, desc, cancelText, confirmText, onCancel, onConfirm }) {
+      currentDialogHandlers = { onCancel, onConfirm };
+      document.getElementById("dialogContent").innerHTML = `
+        <div class="dialog-title">${title}</div>
+        <div class="dialog-desc">${desc}</div>
+        <div class="dialog-actions">
+          ${cancelText ? `<button class="secondary-cta" onclick="currentDialogHandlers.onCancel && currentDialogHandlers.onCancel()">${cancelText}</button>` : ""}
+          <button class="primary-cta" onclick="currentDialogHandlers.onConfirm && currentDialogHandlers.onConfirm()">${confirmText || "确定"}</button>
+        </div>
+      `;
+      document.getElementById("dialogOverlay").classList.add("show");
+    }
+
+    function closeDialog() {
+      document.getElementById("dialogOverlay").classList.remove("show");
+    }
+
+    function handleOverlayClick(e, id) {
+      if (e.target.id === id) {
+        document.getElementById(id).classList.remove("show");
+      }
+    }
+
+    // Support URL hash / query deep-linking for screenshot verification
+    function applyInitialQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const view = params.get("view");
+      if (view === "presale") {
+        renderApp();
+        openPresaleQuickEntry();
+        return;
+      }
+      if (view === "sku") {
+        renderApp();
+        openSkuSheet("SPU1001");
+        return;
+      }
+      if (view === "cart") {
+        state.route = "cart";
+      } else if (view === "checkout") {
+        state.identity = {
+          type: "presale",
+          storeId: "",
+          storeName: "重庆观音桥阳光世纪Plus馆",
+          zone: "西南战区",
+          city: "重庆市",
+          costCenter: "西南战区-新店预售开业专项预算"
+        };
+        state.selectedAddressId = "addr_2";
+        state.route = "checkout";
+      } else if (view === "orderDetail") {
+        state.currentOrderId = "JC202612140052";
+        state.route = "orderDetail";
+      }
+      renderApp();
+    }
+
+    applyInitialQuery();
+  </script>
+</body>
+</html>

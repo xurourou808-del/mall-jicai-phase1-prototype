@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>集市运营后台 - 集采大厅管理</title>
+  <style>
+    :root {
+      /* Observed from real 集市运营后台 screenshots */
+      --sidebar-bg: #001529;
+      --sidebar-sub-bg: #000C17;
+      --sidebar-text: rgba(255, 255, 255, 0.68);
+      --sidebar-active-bg: #1890FF;
+      --primary: #1890FF;
+      --primary-hover: #40A9FF;
+      --success: #52C41A;
+      --success-bg: #F6FFED;
+      --success-border: #B7EB8F;
+      --warning: #FA8C16;
+      --warning-bg: #FFF7E6;
+      --warning-border: #FFD591;
+      --danger: #F5222D;
+      --danger-bg: #FFF1F0;
+      --danger-border: #FFA39E;
+      --canvas-bg: #F0F2F5;
+      --card-bg: #FFFFFF;
+      --text-1: #262626;
+      --text-2: #595959;
+      --text-3: #8C8C8C;
+      --border: #E8E8E8;
+      --input-border: #D9D9D9;
+      --table-head-bg: #FAFAFA;
+      --radius: 4px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--text-1);
+      background: var(--canvas-bg);
+    }
+
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Left Sidebar matching 商城营销活动列表-现状.png */
+    .sidebar {
+      width: 210px;
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    .sidebar.collapsed {
+      width: 60px;
+    }
+
+    .sidebar.collapsed .menu-text,
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .submenu {
+      display: none;
+    }
+
+    .sidebar-brand {
+      height: 50px;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      gap: 10px;
+      background: #002140;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .brand-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: #FF5A20;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .menu-group-header {
+      height: 44px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--sidebar-text);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .menu-group-header:hover {
+      color: #fff;
+    }
+
+    .menu-group-header.open {
+      color: #fff;
+    }
+
+    .submenu {
+      background: var(--sidebar-sub-bg);
+      padding: 4px 0;
+    }
+
+    .submenu-item {
+      height: 40px;
+      padding: 0 18px 0 42px;
+      display: flex;
+      align-items: center;
+      color: var(--sidebar-text);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .submenu-item:hover {
+      color: #fff;
+    }
+
+    .submenu-item.active {
+      background: var(--sidebar-active-bg);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    /* Main Content Column */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 50px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .collapse-btn {
+      border: none;
+      background: none;
+      font-size: 18px;
+      color: var(--text-2);
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .user-info {
+      font-size: 14px;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .breadcrumb-bar {
+      background: #fff;
+      padding: 12px 24px;
+      font-size: 13px;
+      color: var(--text-3);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .breadcrumb-bar span.current {
+      color: var(--text-2);
+    }
+
+    .page-canvas {
+      padding: 16px;
+      flex: 1;
+      overflow-x: auto;
+    }
+
+    .content-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    /* Filter Form Grid matching existing screenshot */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(240px, 1fr));
+      gap: 14px 24px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1024px) {
+      .filter-grid {
+        grid-template-columns: repeat(2, minmax(220px, 1fr));
+      }
+    }
+
+    .filter-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-label {
+      width: 96px;
+      text-align: right;
+      font-size: 13px;
+      color: var(--text-1);
+      flex-shrink: 0;
+    }
+
+    .ant-input, .ant-select {
+      flex: 1;
+      min-width: 0;
+      height: 32px;
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius);
+      padding: 0 11px;
+      font-size: 13px;
+      color: var(--text-1);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .ant-input:focus, .ant-select:focus {
+      border-color: var(--primary);
+    }
+
+    .ant-input.error {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .filter-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      height: 32px;
+      padding: 0 16px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid var(--input-border);
+      background: #fff;
+      color: var(--text-1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #fff;
+    }
+
+    /* Sub Tabs */
+    .sub-tabs {
+      display: flex;
+      gap: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .sub-tab {
+      border: none;
+      background: none;
+      padding: 0 4px 11px;
+      font-size: 14px;
+      color: var(--text-2);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .sub-tab.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .sub-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--primary);
+    }
+
+    /* Data Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th {
+      background: var(--table-head-bg);
+      color: var(--text-1);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-2);
+      vertical-align: middle;
+    }
+
+    .data-table tr:hover td {
+      background: #FAFCFF;
+    }
+
+    .link-btn {
+      border: none;
+      background: none;
+      color: var(--primary);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .link-btn.green { color: var(--success); }
+    .link-btn.red { color: var(--danger); }
+
+    .op-divider {
+      color: var(--border);
+      margin: 0 6px;
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .tag-green { background: var(--success-bg); border-color: var(--success-border); color: #389E0D; }
+    .tag-orange { background: var(--warning-bg); border-color: var(--warning-border); color: #D46B08; }
+    .tag-red { background: var(--danger-bg); border-color: var(--danger-border); color: #CF1322; }
+    .tag-blue { background: #E6F7FF; border-color: #91D5FF; color: #096DD9; }
+    .tag-gray { background: #F5F5F5; border-color: #D9D9D9; color: #595959; }
+
+    /* Stat Summary Strip */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary-item {
+      background: #FAFAFA;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .summary-val {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-1);
+      margin-top: 4px;
+    }
+
+    /* Modal / Drawer */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-mask.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      background: #fff;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 15px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      border: none;
+      background: none;
+      font-size: 20px;
+      color: var(--text-3);
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 12px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .tier-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .tier-edit-box {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 12px;
+      background: #FAFAFA;
+    }
+
+    .notice-bar {
+      padding: 9px 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+
+    .notice-info {
+      background: #E6F7FF;
+      border: 1px solid #91D5FF;
+      color: #0050B3;
+    }
+
+    .notice-warn {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: #AD4E00;
+    }
+
+    .toast-top {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+      padding: 9px 18px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: var(--text-1);
+      z-index: 200;
+      display: none;
+    }
+
+    .toast-top.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-layout">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-dot">乐</span>
+        <span class="brand-text">集市运营后台</span>
+      </div>
+
+      <div class="menu-group-header">
+        <span class="menu-text">🕒 搭子管理</span>
+        <span class="menu-text" style="font-size:11px;">⌄</span>
+      </div>
+      <div class="menu-group-header">
+        <span class="menu-text">📅 营销活动</span>
+        <span class="menu-text" style="font-size:11px;">⌄</span>
+      </div>
+
+      <div class="menu-group-header open">
+        <span class="menu-text">🏢 集采大厅管理</span>
+        <span class="menu-text" style="font-size:11px;">⌃</span>
+      </div>
+      <div class="submenu">
+        <div class="submenu-item" id="nav_products" onclick="switchMenu('products')">集采商品与阶梯价</div>
+        <div class="submenu-item" id="nav_orders" onclick="switchMenu('orders')">集采订单与快麦推单</div>
+        <div class="submenu-item" id="nav_presale" onclick="switchMenu('presale')">预售门店编号回填</div>
+      </div>
+    </aside>
+
+    <!-- Right Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <button class="collapse-btn" onclick="document.getElementById('sidebar').classList.toggle('collapsed')" title="收起/展开菜单">☰</button>
+        <div class="user-info">
+          <span>许柔洁</span>
+        </div>
+      </header>
+
+      <div class="breadcrumb-bar" id="breadcrumbBar"></div>
+
+      <main class="page-canvas">
+        <div class="content-card" id="pageContent"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-mask" id="modalMask" onclick="if(event.target.id==='modalMask') closeModal()">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <!-- Top Toast -->
+  <div class="toast-top" id="adminToast"></div>
+
+  <script>
+    const MDM_NEW_STORES = [
+      { code: "LK023056", name: "重庆观音桥阳光世纪Plus馆", zone: "西南战区", city: "重庆市" },
+      { code: "LK075718", name: "佛山千灯湖环宇城精品馆", zone: "华南战区", city: "佛山市" },
+      { code: "LK076933", name: "东莞东城万达广场直营店", zone: "华南战区", city: "东莞市" }
+    ];
+
+    const adminState = {
+      activeMenu: "products", // products | orders | presale
+      presaleTab: "mapping", // mapping | dict
+
+      prodFilter: { keyword: "", status: "all", stockState: "all" },
+      orderFilter: { keyword: "", storeType: "all", zone: "all", erpState: "all" },
+      presaleFilter: { keyword: "", bindState: "all", zone: "all" },
+
+      products: [
+        {
+          id: "SPU1001",
+          name: "【LELEORANGE】shake fun 运动摇摇杯 600ml",
+          line: "集市自研",
+          online: true,
+          lowThreshold: 20,
+          tiers: [19.90, 16.50, 13.80, 11.50],
+          updatedAt: "2026-12-14 10:15",
+          skus: [
+            { id: "SKU1001_A", spec: "活力橙 600ml", available: 120, reserved: 25, sold: 640 },
+            { id: "SKU1001_B", spec: "曜石黑 600ml", available: 95, reserved: 25, sold: 510 },
+            { id: "SKU1001_C", spec: "冰川白 600ml", available: 85, reserved: 25, sold: 430 },
+            { id: "SKU1001_D", spec: "薄荷蓝 600ml", available: 80, reserved: 25, sold: 390 }
+          ]
+        },
+        {
+          id: "SPU1002",
+          name: "【LELEORANGE】25款触控数显筋膜枪（礼赠限量款）",
+          line: "集市自研",
+          online: true,
+          lowThreshold: 20,
+          tiers: [129.00, 109.00, 99.00, 89.00],
+          updatedAt: "2026-12-14 09:40",
+          skus: [
+            { id: "SKU1002_A", spec: "深空灰（礼盒装）", available: 6, reserved: 10, sold: 184 },
+            { id: "SKU1002_B", spec: "流光银（礼盒装）", available: 4, reserved: 4, sold: 152 }
+          ]
+        },
+        {
+          id: "SPU1003",
+          name: "【LELEORANGE】全开合多功能双肩背包",
+          line: "集市自研",
+          online: true,
+          lowThreshold: 20,
+          tiers: [59.00, 52.00, 49.00, 45.00],
+          updatedAt: "2026-12-12 16:20",
+          skus: [
+            { id: "SKU1003_A", spec: "经典黑 24L", available: 160, reserved: 0, sold: 820 },
+            { id: "SKU1003_B", spec: "旷野绿 24L", available: 110, reserved: 0, sold: 540 },
+            { id: "SKU1003_C", spec: "暖沙白 24L", available: 75, reserved: 0, sold: 310 }
+          ]
+        },
+        {
+          id: "SPU1004",
+          name: "乐动city 全国纪念版城市金属勋章",
+          line: "集市自研",
+          online: true,
+          lowThreshold: 30,
+          tiers: [12.90, 10.90, 9.00, 7.80],
+          updatedAt: "2026-12-11 14:00",
+          skus: [
+            { id: "SKU1004_HZ", spec: "杭州城市限定款", available: 240, reserved: 0, sold: 1200 },
+            { id: "SKU1004_CQ", spec: "重庆城市限定款", available: 180, reserved: 50, sold: 950 },
+            { id: "SKU1004_SZ", spec: "苏州城市限定款", available: 150, reserved: 0, sold: 760 },
+            { id: "SKU1004_DG", spec: "东莞城市限定款", available: 0, reserved: 0, sold: 500 }
+          ]
+        },
+        {
+          id: "SPU1005",
+          name: "【LELEORANGE】轻装去练速干健身运动毛巾",
+          line: "集市自研",
+          online: true,
+          lowThreshold: 20,
+          tiers: [15.90, 13.50, 11.90, 9.90],
+          updatedAt: "2026-12-10 11:30",
+          skus: [
+            { id: "SKU1005_A", spec: "乐刻橙 35×100cm", available: 300, reserved: 60, sold: 1850 },
+            { id: "SKU1005_B", spec: "深海蓝 35×100cm", available: 210, reserved: 60, sold: 1420 }
+          ]
+        },
+        {
+          id: "SPU1006",
+          name: "【集采】HILFIT 经典黑色斜挎运动包",
+          line: "集市自研",
+          online: false,
+          lowThreshold: 20,
+          tiers: [39.00, 35.00, 32.00, 29.00],
+          updatedAt: "2026-12-01 18:00",
+          skus: [
+            { id: "SKU1006_A", spec: "经典黑 标准款", available: 0, reserved: 0, sold: 980 }
+          ]
+        }
+      ],
+
+      orders: [
+        {
+          id: "JC202612140063",
+          feishuId: "FS-AP-2026121415",
+          approver: "李维（西南城市长）、王雅洁（总部集采）",
+          storeType: "presale",
+          presaleKey: "PS_CQ_01",
+          rawPresaleName: "重庆观音桥阳光世纪-Plus馆",
+          storeCode: "",
+          storeName: "重庆观音桥阳光世纪-Plus馆",
+          zone: "西南战区",
+          city: "重庆市",
+          costCenter: "西南战区-新店预售开业专项预算",
+          orderStatus: "待发货",
+          erpStatus: "failed",
+          erpMsg: "快麦集采仓货品条码 SKU1004_CQ 未完成奇门仓库映射",
+          kmOrderNo: "",
+          logisticsNo: "",
+          createdAt: "2026-12-14 15:12",
+          spuSummary: "运动摇摇杯(100件·>=100档 ¥11.50) + 城市勋章(50件·50-99档 ¥9.00)",
+          totalQty: 150,
+          totalAmount: 1600.00,
+          details: [
+            { spu: "【LELEORANGE】shake fun 运动摇摇杯 600ml", sku: "活力橙×25 / 曜石黑×25 / 冰川白×25 / 薄荷蓝×25", sumQty: 100, tier: ">=100件", unitPrice: 11.50, sub: 1150.00 },
+            { spu: "乐动city 全国纪念版城市金属勋章", sku: "重庆城市限定款×50", sumQty: 50, tier: "50-99件", unitPrice: 9.00, sub: 450.00 }
+          ]
+        },
+        {
+          id: "JC202612140052",
+          feishuId: "FS-AP-2026121409",
+          approver: "李维（西南城市长）待审批",
+          storeType: "presale",
+          presaleKey: "PS_CQ_01",
+          rawPresaleName: "重庆观音桥阳光世纪-Plus馆",
+          storeCode: "",
+          storeName: "重庆观音桥阳光世纪-Plus馆",
+          zone: "西南战区",
+          city: "重庆市",
+          costCenter: "西南战区-新店预售开业专项预算",
+          orderStatus: "待飞书审批（已预占库存）",
+          erpStatus: "waiting_approval",
+          erpMsg: "待飞书终审通过后自动推送",
+          kmOrderNo: "",
+          logisticsNo: "",
+          createdAt: "2026-12-14 14:20",
+          spuSummary: "速干健身运动毛巾(120件·>=100档 ¥9.90)",
+          totalQty: 120,
+          totalAmount: 1188.00,
+          details: [
+            { spu: "【LELEORANGE】轻装去练速干健身运动毛巾", sku: "乐刻橙×60 / 深海蓝×60", sumQty: 120, tier: ">=100件", unitPrice: 9.90, sub: 1188.00 }
+          ]
+        },
+        {
+          id: "JC202612130089",
+          feishuId: "FS-AP-2026121366",
+          approver: "周凯（华南城市长）、王雅洁（总部集采）",
+          storeType: "presale",
+          presaleKey: "PS_FS_02",
+          rawPresaleName: "佛山千灯湖环宇城筹备店",
+          storeCode: "",
+          storeName: "佛山千灯湖环宇城筹备店",
+          zone: "华南战区",
+          city: "佛山市",
+          costCenter: "华南战区-新店预售开业专项预算",
+          orderStatus: "已发货",
+          erpStatus: "success",
+          erpMsg: "审批通过 18 秒自动入单",
+          kmOrderNo: "KM-XS-20261213089",
+          logisticsNo: "中通快递 ZT78901235512",
+          createdAt: "2026-12-13 16:40",
+          spuSummary: "运动摇摇杯(100件·>=100档 ¥11.50)",
+          totalQty: 100,
+          totalAmount: 1150.00,
+          details: [
+            { spu: "【LELEORANGE】shake fun 运动摇摇杯 600ml", sku: "活力橙×50 / 曜石黑×50", sumQty: 100, tier: ">=100件", unitPrice: 11.50, sub: 1150.00 }
+          ]
+        },
+        {
+          id: "JC202612130018",
+          feishuId: "FS-AP-2026121304",
+          approver: "张林（华东城市长）、王雅洁（总部集采）",
+          storeType: "direct",
+          presaleKey: "",
+          rawPresaleName: "",
+          storeCode: "LK051208",
+          storeName: "苏州东环大润发店",
+          zone: "华东战区",
+          city: "苏州市",
+          costCenter: "华东战区-直营门店活动预算",
+          orderStatus: "已发货",
+          erpStatus: "success",
+          erpMsg: "审批通过 12 秒自动入单",
+          kmOrderNo: "KM-XS-20261213881",
+          logisticsNo: "顺丰速运 SF1682910447218",
+          createdAt: "2026-12-13 11:05",
+          spuSummary: "全开合双肩背包(50件·50-99档 ¥49.00)",
+          totalQty: 50,
+          totalAmount: 2450.00,
+          details: [
+            { spu: "【LELEORANGE】全开合多功能双肩背包", sku: "经典黑×30 / 旷野绿×20", sumQty: 50, tier: "50-99件", unitPrice: 49.00, sub: 2450.00 }
+          ]
+        },
+        {
+          id: "JC202612120041",
+          feishuId: "在线实付免审批",
+          approver: "合伙人在线支付",
+          storeType: "partner",
+          presaleKey: "",
+          rawPresaleName: "",
+          storeCode: "LK051266",
+          storeName: "苏悦汇广场店",
+          zone: "华东战区",
+          city: "苏州市",
+          costCenter: "合伙人门店自采",
+          orderStatus: "已发货",
+          erpStatus: "success",
+          erpMsg: "支付成功 9 秒自动入单",
+          kmOrderNo: "KM-XS-20261212041",
+          logisticsNo: "圆通速递 YT8821904419",
+          createdAt: "2026-12-12 17:28",
+          spuSummary: "触控数显筋膜枪(10件·10-49档 ¥109.00)",
+          totalQty: 10,
+          totalAmount: 1090.00,
+          details: [
+            { spu: "【LELEORANGE】25款触控数显筋膜枪（礼赠限量款）", sku: "深空灰×6 / 流光银×4", sumQty: 10, tier: "10-49件", unitPrice: 109.00, sub: 1090.00 }
+          ]
+        },
+        {
+          id: "JC202612100015",
+          feishuId: "FS-AP-2026121007",
+          approver: "孙圳（华东预售）、王雅洁（总部集采）",
+          storeType: "presale",
+          presaleKey: "PS_HZ_03",
+          rawPresaleName: "杭州直营银湖帝兴隆城筹备店",
+          storeCode: "LK057192",
+          storeName: "杭州银湖帝兴隆城直营店",
+          zone: "华东战区",
+          city: "杭州市",
+          costCenter: "华东战区-新店预售开业专项预算",
+          orderStatus: "已发货",
+          erpStatus: "success",
+          erpMsg: "审批通过 15 秒自动入单",
+          kmOrderNo: "KM-XS-20261210015",
+          logisticsNo: "顺丰速运 SF16811209331",
+          createdAt: "2026-12-10 09:50",
+          spuSummary: "运动摇摇杯(120件·>=100档 ¥11.50)",
+          totalQty: 120,
+          totalAmount: 1380.00,
+          details: [
+            { spu: "【LELEORANGE】shake fun 运动摇摇杯 600ml", sku: "4色各30件", sumQty: 120, tier: ">=100件", unitPrice: 11.50, sub: 1380.00 }
+          ]
+        }
+      ],
+
+      presaleEntities: [
+        {
+          key: "PS_CQ_01",
+          rawName: "重庆观音桥阳光世纪-Plus馆",
+          zone: "西南战区",
+          city: "重庆市",
+          costCenter: "西南战区-新店预售开业专项预算",
+          applicant: "重庆预售-王德金",
+          boundCode: "",
+          boundFormalName: "",
+          auditLog: "2026-12-14 14:20 首次无编号提报建档"
+        },
+        {
+          key: "PS_FS_02",
+          rawName: "佛山千灯湖环宇城筹备店",
+          zone: "华南战区",
+          city: "佛山市",
+          costCenter: "华南战区-新店预售开业专项预算",
+          applicant: "华南拓展-林浩",
+          boundCode: "",
+          boundFormalName: "",
+          auditLog: "2026-12-13 16:40 首次无编号提报建档"
+        },
+        {
+          key: "PS_HZ_03",
+          rawName: "杭州直营银湖帝兴隆城筹备店",
+          zone: "华东战区",
+          city: "杭州市",
+          costCenter: "华东战区-新店预售开业专项预算",
+          applicant: "杭州预售-孙圳",
+          boundCode: "LK057192",
+          boundFormalName: "杭州银湖帝兴隆城直营店",
+          auditLog: "2026-12-12 10:05 系统关联正式编号 LK057192，自动回填 1 笔历史订单"
+        }
+      ],
+
+      costDict: [
+        { id: "CC01", zone: "西南战区", name: "西南战区-新店预售开业专项预算", code: "FIN-SW-PRE26", active: true },
+        { id: "CC02", zone: "西南战区", name: "西南战区-市场拓展礼赠预算", code: "FIN-SW-MKT26", active: true },
+        { id: "CC03", zone: "华东战区", name: "华东战区-新店预售开业专项预算", code: "FIN-EC-PRE26", active: true },
+        { id: "CC04", zone: "华东战区", name: "华东战区-直营门店活动预算", code: "FIN-EC-OPS26", active: true },
+        { id: "CC05", zone: "华南战区", name: "华南战区-新店预售开业专项预算", code: "FIN-SC-PRE26", active: true }
+      ]
+    };
+
+    let adminToastTimer = null;
+    function showAdminToast(msg) {
+      const el = document.getElementById("adminToast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(adminToastTimer);
+      adminToastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function switchMenu(menu) {
+      adminState.activeMenu = menu;
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      ["products", "orders", "presale"].forEach(k => {
+        const el = document.getElementById("nav_" + k);
+        if (el) el.classList.toggle("active", adminState.activeMenu === k);
+      });
+
+      const titles = {
+        products: "集采商品与阶梯价配置",
+        orders: "集采订单与快麦 ERP 推单管理",
+        presale: "预售门店编号回填与成本归属"
+      };
+      document.getElementById("breadcrumbBar").innerHTML = `首页 / 集采大厅管理 / <span class="current">${titles[adminState.activeMenu]}</span>`;
+
+      const container = document.getElementById("pageContent");
+      if (adminState.activeMenu === "products") {
+        container.innerHTML = renderProductsPage();
+      } else if (adminState.activeMenu === "orders") {
+        container.innerHTML = renderOrdersPage();
+      } else {
+        container.innerHTML = renderPresalePage();
+      }
+    }
+
+    // 1. Products & Tier Pricing Page
+    function getProdStockStats(p) {
+      const available = p.skus.reduce((s, x) => s + x.available, 0);
+      const reserved = p.skus.reduce((s, x) => s + x.reserved, 0);
+      const sold = p.skus.reduce((s, x) => s + x.sold, 0);
+      let stateKey = "ok";
+      let tagHtml = `<span class="tag tag-green">有货</span>`;
+      if (available <= 0) {
+        stateKey = "none";
+        tagHtml = `<span class="tag tag-gray">缺货 (0)</span>`;
+      } else if (available <= p.lowThreshold) {
+        stateKey = "low";
+        tagHtml = `<span class="tag tag-orange">库存紧张 (&lt;=${p.lowThreshold})</span>`;
+      }
+      return { available, reserved, sold, stateKey, tagHtml };
+    }
+
+    function renderProductsPage() {
+      const f = adminState.prodFilter;
+      const kw = f.keyword.trim().toLowerCase();
+      const rows = adminState.products.filter(p => {
+        const st = getProdStockStats(p);
+        if (kw && !p.id.toLowerCase().includes(kw) && !p.name.toLowerCase().includes(kw)) return false;
+        if (f.status === "online" && !p.online) return false;
+        if (f.status === "offline" && p.online) return false;
+        if (f.stockState !== "all" && st.stateKey !== f.stockState) return false;
+        return true;
+      });
+
+      return `
+        <div class="filter-grid">
+          <div class="filter-item">
+            <label class="filter-label">商品编码/名称：</label>
+            <input class="ant-input" type="text" placeholder="请输入 SPU 编码或商品名称" value="${f.keyword}" oninput="adminState.prodFilter.keyword=this.value" />
+          </div>
+          <div class="filter-item">
+            <label class="filter-label">上下架状态：</label>
+            <select class="ant-select" onchange="adminState.prodFilter.status=this.value">
+              <option value="all" ${f.status === "all" ? "selected" : ""}>全部</option>
+              <option value="online" ${f.status === "online" ? "selected" : ""}>已上架</option>
+              <option value="offline" ${f.status === "offline" ? "selected" : ""}>已下架</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label class="filter-label">库存状态：</label>
+            <select class="ant-select" onchange="adminState.prodFilter.stockState=this.value">
+              <option value="all" ${f.stockState === "all" ? "selected" : ""}>全部</option>
+              <option value="ok" ${f.stockState === "ok" ? "selected" : ""}>有货</option>
+              <option value="low" ${f.stockState === "low" ? "selected" : ""}>库存紧张</option>
+              <option value="none" ${f.stockState === "none" ? "selected" : ""}>缺货</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-actions">
+          <button class="btn btn-primary" onclick="renderAdmin()">搜索</button>
+          <button class="btn" onclick="adminState.prodFilter={keyword:'',status:'all',stockState:'all'};renderAdmin();">重置</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>SPU编码</th>
+                <th>商品名称</th>
+                <th>规格数</th>
+                <th>四档阶梯含税单价（按SPU合计件数匹配）</th>
+                <th>可售库存</th>
+                <th>预占锁定（待审/待付）</th>
+                <th>库存状态</th>
+                <th>上下架</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(p => {
+                const st = getProdStockStats(p);
+                return `
+                  <tr>
+                    <td>${p.id}</td>
+                    <td style="color:var(--text-1);font-weight:500;">${p.name}</td>
+                    <td>${p.skus.length} 款</td>
+                    <td>
+                      <div style="font-size:12px;line-height:1.6;">
+                        <span class="tag tag-gray">&lt;10件: ¥${p.tiers[0].toFixed(2)}</span>
+                        <span class="tag tag-blue">10-49件: ¥${p.tiers[1].toFixed(2)}</span>
+                        <span class="tag tag-blue">50-99件: ¥${p.tiers[2].toFixed(2)}</span>
+                        <span class="tag tag-green">&gt;=100件: ¥${p.tiers[3].toFixed(2)}</span>
+                      </div>
+                    </td>
+                    <td style="font-weight:600;color:${st.available <= p.lowThreshold ? "var(--warning)" : "var(--text-1)"};">${st.available}</td>
+                    <td style="color:${st.reserved > 0 ? "var(--primary)" : "var(--text-3)"};">${st.reserved} 件</td>
+                    <td>${st.tagHtml}</td>
+                    <td>${p.online ? `<span class="tag tag-green">已上架</span>` : `<span class="tag tag-gray">已下架</span>`}</td>
+                    <td style="white-space:nowrap;">
+                      <button class="link-btn" onclick="openTierModal('${p.id}')">阶梯价与库存配置</button>
+                      <span class="op-divider">|</span>
+                      <button class="link-btn ${p.online ? "red" : "green"}" onclick="toggleProdOnline('${p.id}')">${p.online ? "下架" : "上架"}</button>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function toggleProdOnline(spuId) {
+      const p = adminState.products.find(x => x.id === spuId);
+      if (!p) return;
+      p.online = !p.online;
+      renderAdmin();
+      showAdminToast(`${p.name} 已${p.online ? "上架" : "下架"}`);
+    }
+
+    let editingSpuId = null;
+    let tierDraft = [0, 0, 0, 0];
+    let thresholdDraft = 20;
+    let skuStockDraft = [];
+
+    function openTierModal(spuId) {
+      const p = adminState.products.find(x => x.id === spuId);
+      if (!p) return;
+      editingSpuId = spuId;
+      tierDraft = [...p.tiers];
+      thresholdDraft = p.lowThreshold;
+      skuStockDraft = p.skus.map(s => ({ ...s }));
+      renderTierModalContent();
+      document.getElementById("modalMask").classList.add("show");
+    }
+
+    function validateTiers() {
+      if (tierDraft.some(v => isNaN(v) || v <= 0)) {
+        return "各档位单价必须为大于 0 的有效金额";
+      }
+      if (!(tierDraft[0] >= tierDraft[1] && tierDraft[1] >= tierDraft[2] && tierDraft[2] >= tierDraft[3])) {
+        return "校验不通过：高阶梯档位单价不能高于低档位单价（须满足 <10件 >= 10-49件 >= 50-99件 >= >=100件）";
+      }
+      return "";
+    }
+
+    function renderTierModalContent() {
+      const p = adminState.products.find(x => x.id === editingSpuId);
+      const labels = ["第1档：<10 件", "第2档：10–49 件", "第3档：50–99 件", "第4档：>=100 件"];
+      const errMsg = validateTiers();
+
+      document.getElementById("modalBox").innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">阶梯价与库存配置 — ${p.name}（${p.id}）</div>
+          <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="notice-bar notice-info">
+            生效隔离规则：保存修改后立即对前台新加购/新提交结算生效；<b>已提交处于待审批、待支付或已出单的历史订单严格锁定提交快照单价</b>，后台不支持逐单人工改价。
+          </div>
+
+          <div style="font-size:14px;font-weight:600;margin-bottom:4px;">一、SPU 四档阶梯含税单价配置（单位：元/件）</div>
+          <div class="tier-edit-grid">
+            ${labels.map((lb, idx) => {
+              const bad = idx > 0 && tierDraft[idx] > tierDraft[idx - 1];
+              return `
+                <div class="tier-edit-box">
+                  <div style="font-size:12px;color:var(--text-2);font-weight:600;margin-bottom:6px;">${lb}</div>
+                  <input
+                    class="ant-input ${bad ? "error" : ""}"
+                    style="width:100%;"
+                    type="number"
+                    step="0.1"
+                    min="0.01"
+                    value="${tierDraft[idx]}"
+                    oninput="tierDraft[${idx}]=parseFloat(this.value);updateTierErrorHint();"
+                  />
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <div id="tierErrBox" style="color:var(--danger);font-size:12px;margin-top:8px;font-weight:500;">${errMsg}</div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px;">
+            <span style="font-size:14px;font-weight:600;">二、SKU 库存监控与「库存紧张」展示阈值</span>
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;">
+              <span>列表显示「库存紧张」阈值 &lt;=</span>
+              <input class="ant-input" style="width:72px;height:28px;" type="number" min="1" value="${thresholdDraft}" oninput="thresholdDraft=parseInt(this.value,10)||0" />
+              <span>件</span>
+            </div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>SKU编码</th>
+                <th>规格名称</th>
+                <th>当前可售库存</th>
+                <th>待审批/待付预占锁定</th>
+                <th>历史累计已售</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${skuStockDraft.map((s, i) => `
+                <tr>
+                  <td>${s.id}</td>
+                  <td style="color:var(--text-1);">${s.spec}</td>
+                  <td>
+                    <input class="ant-input" style="width:100px;height:28px;" type="number" min="0" value="${s.available}" oninput="skuStockDraft[${i}].available=Math.max(0,parseInt(this.value,10)||0)" />
+                  </td>
+                  <td style="color:var(--primary);font-weight:500;">${s.reserved} 件（不可手工清除）</td>
+                  <td>${s.sold} 件</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" onclick="closeModal()">取消</button>
+          <button class="btn btn-primary" id="saveTierBtn" onclick="saveTierModal()">保存配置</button>
+        </div>
+      `;
+    }
+
+    function updateTierErrorHint() {
+      const err = validateTiers();
+      const box = document.getElementById("tierErrBox");
+      if (box) box.textContent = err;
+    }
+
+    function saveTierModal() {
+      const err = validateTiers();
+      if (err) {
+        updateTierErrorHint();
+        showAdminToast(err);
+        return;
+      }
+      const p = adminState.products.find(x => x.id === editingSpuId);
+      if (!p) return;
+      p.tiers = tierDraft.map(v => Number(v.toFixed(2)));
+      p.lowThreshold = thresholdDraft;
+      p.skus = skuStockDraft.map(s => ({ ...s }));
+      closeModal();
+      renderAdmin();
+      showAdminToast(`已保存 ${p.name} 的阶梯单价与库存配置`);
+    }
+
+    // 2. Orders & Kuaimai ERP Push Management
+    function renderOrdersPage() {
+      const f = adminState.orderFilter;
+      const kw = f.keyword.trim().toLowerCase();
+      const rows = adminState.orders.filter(o => {
+        if (kw && !o.id.toLowerCase().includes(kw) && !o.storeName.toLowerCase().includes(kw) && !(o.storeCode || "").toLowerCase().includes(kw) && !(o.kmOrderNo || "").toLowerCase().includes(kw)) return false;
+        if (f.storeType !== "all" && o.storeType !== f.storeType) return false;
+        if (f.zone !== "all" && o.zone !== f.zone) return false;
+        if (f.erpState !== "all" && o.erpStatus !== f.erpState) return false;
+        return true;
+      });
+
+      const failedCount = adminState.orders.filter(o => o.erpStatus === "failed").length;
+      const unBoundOrders = adminState.orders.filter(o => o.storeType === "presale" && !o.storeCode).length;
+
+      return `
+        <div class="summary-strip">
+          <div class="summary-item">
+            <div class="summary-label">线上集采订单可核销率</div>
+            <div class="summary-val" style="color:var(--success);">100%</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">人工改价订单数（系统禁改价）</div>
+            <div class="summary-val">0 笔</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">快麦 ERP 推送异常待重试</div>
+            <div class="summary-val" style="color:${failedCount > 0 ? "var(--danger)" : "var(--text-1)"};">${failedCount} 笔</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">待回填正式门店编号预售单</div>
+            <div class="summary-val" style="color:${unBoundOrders > 0 ? "var(--warning)" : "var(--success)"};">${unBoundOrders} 笔</div>
+          </div>
+        </div>
+
+        <div class="filter-grid">
+          <div class="filter-item">
+            <label class="filter-label">订单/门店检索：</label>
+            <input class="ant-input" type="text" placeholder="订单号 / 快麦单号 / 门店名 / 编号" value="${f.keyword}" oninput="adminState.orderFilter.keyword=this.value" />
+          </div>
+          <div class="filter-item">
+            <label class="filter-label">下单主体类型：</label>
+            <select class="ant-select" onchange="adminState.orderFilter.storeType=this.value">
+              <option value="all" ${f.storeType === "all" ? "selected" : ""}>全部</option>
+              <option value="direct" ${f.storeType === "direct" ? "selected" : ""}>直营门店</option>
+              <option value="presale" ${f.storeType === "presale" ? "selected" : ""}>预售/新开门店</option>
+              <option value="partner" ${f.storeType === "partner" ? "selected" : ""}>合伙人门店</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label class="filter-label">快麦推单状态：</label>
+            <select class="ant-select" onchange="adminState.orderFilter.erpState=this.value">
+              <option value="all" ${f.erpState === "all" ? "selected" : ""}>全部</option>
+              <option value="success" ${f.erpState === "success" ? "selected" : ""}>推送成功</option>
+              <option value="failed" ${f.erpState === "failed" ? "selected" : ""}>推送失败（待重推）</option>
+              <option value="waiting_approval" ${f.erpState === "waiting_approval" ? "selected" : ""}>待审批未推单</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-actions">
+          <button class="btn btn-primary" onclick="renderAdmin()">搜索</button>
+          <button class="btn" onclick="adminState.orderFilter={keyword:'',storeType:'all',zone:'all',erpState:'all'};renderAdmin();">重置</button>
+          <button class="btn" onclick="exportReconciliationCsv()">导出月度核销对账表 (CSV)</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>集采订单号</th>
+                <th>下单门店与正式编号</th>
+                <th>战区 / 成本归属</th>
+                <th>多规格阶梯成交摘要（只读禁改价）</th>
+                <th>订单总额</th>
+                <th>飞书审批单</th>
+                <th>快麦 ERP 推单状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(o => {
+                const typeTag = o.storeType === "direct"
+                  ? `<span class="tag tag-blue">直营</span>`
+                  : (o.storeType === "presale" ? `<span class="tag tag-orange">预售</span>` : `<span class="tag tag-green">合伙人</span>`);
+
+                let erpCell = "";
+                if (o.erpStatus === "success") {
+                  erpCell = `<span class="tag tag-green">推送成功</span><div style="font-size:11px;color:var(--text-3);margin-top:2px;">${o.kmOrderNo}</div>`;
+                } else if (o.erpStatus === "failed") {
+                  erpCell = `<span class="tag tag-red">推送失败</span><div style="font-size:11px;color:var(--danger);margin-top:2px;max-width:190px;">${o.erpMsg}</div>`;
+                } else {
+                  erpCell = `<span class="tag tag-gray">待审批未推</span>`;
+                }
+
+                return `
+                  <tr>
+                    <td style="font-weight:500;color:var(--text-1);">${o.id}<div style="font-size:11px;color:var(--text-3);">${o.createdAt}</div></td>
+                    <td>
+                      <div>${typeTag} <span style="color:var(--text-1);font-weight:500;">${o.storeName}</span></div>
+                      <div style="font-size:12px;margin-top:3px;">
+                        ${o.storeCode
+                          ? `<span style="color:var(--success);font-weight:600;">编号：${o.storeCode}</span>${o.rawPresaleName ? ` <span style="color:var(--text-3);">（原预售名：${o.rawPresaleName}）</span>` : ""}`
+                          : `<span style="color:var(--warning);">暂无门店编号（待建店回填）</span>`
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      <div>${o.zone} · ${o.city}</div>
+                      <div style="font-size:12px;color:var(--text-3);margin-top:2px;">${o.costCenter}</div>
+                    </td>
+                    <td style="max-width:240px;">${o.spuSummary}</td>
+                    <td style="font-weight:600;color:var(--text-1);">¥${o.totalAmount.toFixed(2)}</td>
+                    <td>${o.feishuId}</td>
+                    <td>${erpCell}</td>
+                    <td style="white-space:nowrap;">
+                      <button class="link-btn" onclick="openOrderDetailModal('${o.id}')">详情</button>
+                      ${o.erpStatus === "failed" ? `<span class="op-divider">|</span><button class="link-btn red" onclick="retryErpPush('${o.id}')">重试推单</button>` : ""}
+                      ${o.storeType === "presale" && !o.storeCode ? `<span class="op-divider">|</span><button class="link-btn" onclick="switchMenu('presale');openBindStoreModal('${o.presaleKey}')">去回填编号</button>` : ""}
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function retryErpPush(orderId) {
+      const o = adminState.orders.find(x => x.id === orderId);
+      if (!o) return;
+      o.erpStatus = "success";
+      o.kmOrderNo = "KM-XS-" + orderId.slice(-9);
+      o.erpMsg = "异常修复后手动重推入单成功";
+      renderAdmin();
+      showAdminToast(`订单 ${orderId} 已成功重推至快麦 ERP（单号：${o.kmOrderNo}）`);
+    }
+
+    function openOrderDetailModal(orderId) {
+      const o = adminState.orders.find(x => x.id === orderId);
+      if (!o) return;
+      document.getElementById("modalBox").innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">集采订单与核销凭证详情 — ${o.id}</div>
+          <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="notice-bar notice-info">
+            价格审计说明：订单单价由提交时商品阶梯规则自动锁定快照，<b>后台无人工改价入口</b>，确保审批金额、快麦销售单与财务核销金额 100% 一致。
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;font-size:13px;line-height:1.8;margin-bottom:16px;">
+            <div><b>集采订单号：</b>${o.id}</div>
+            <div><b>订单状态：</b>${o.orderStatus}</div>
+            <div><b>下单门店：</b>${o.storeName}</div>
+            <div><b>正式门店编号：</b>${o.storeCode || "暂无编号（预售新店待回填）"}</div>
+            <div><b>所属战区/城市：</b>${o.zone} · ${o.city}</div>
+            <div><b>成本归属科目：</b>${o.costCenter}</div>
+            <div><b>飞书审批单号：</b>${o.feishuId}</div>
+            <div><b>审批节点记录：</b>${o.approver}</div>
+            <div><b>快麦销售单号：</b>${o.kmOrderNo || "—"}</div>
+            <div><b>发货物流单号：</b>${o.logisticsNo || "—"}</div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>采购商品（SPU）</th>
+                <th>已选多规格明细</th>
+                <th>同品合计件数</th>
+                <th>命中阶梯档位</th>
+                <th>快照成交单价</th>
+                <th>小计金额</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${o.details.map(d => `
+                <tr>
+                  <td style="color:var(--text-1);font-weight:500;">${d.spu}</td>
+                  <td>${d.sku}</td>
+                  <td>${d.sumQty} 件</td>
+                  <td><span class="tag tag-blue">${d.tier}</span></td>
+                  <td>¥${d.unitPrice.toFixed(2)}</td>
+                  <td style="font-weight:600;color:var(--text-1);">¥${d.sub.toFixed(2)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+          <div style="text-align:right;margin-top:12px;font-size:15px;font-weight:600;">
+            订单成交总额：<span style="color:var(--primary);">¥${o.totalAmount.toFixed(2)}</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          ${o.erpStatus === "failed" ? `<button class="btn btn-primary" onclick="closeModal();retryErpPush('${o.id}')">重试推送快麦 ERP</button>` : ""}
+          <button class="btn" onclick="closeModal()">关闭</button>
+        </div>
+      `;
+      document.getElementById("modalMask").classList.add("show");
+    }
+
+    function exportReconciliationCsv() {
+      const headers = ["集采订单号", "下单时间", "下单类型", "正式门店编号", "门店名称", "原预售提报店名", "所属战区", "城市", "成本归属科目", "飞书审批单号", "快麦ERP单号", "合计件数", "成交总额(元)", "订单状态"];
+      const lines = [headers.join(",")];
+      adminState.orders.forEach(o => {
+        const typeStr = o.storeType === "direct" ? "直营门店" : (o.storeType === "presale" ? "预售新店" : "合伙人门店");
+        lines.push([
+          o.id, o.createdAt, typeStr, o.storeCode || "待回填", o.storeName, o.rawPresaleName || "-",
+          o.zone, o.city, o.costCenter, o.feishuId, o.kmOrderNo || "-", o.totalQty, o.totalAmount.toFixed(2), o.orderStatus
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "集采大厅月度财务核销对账表_202612.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showAdminToast("已导出《集采大厅月度财务核销对账表_202612.csv》");
+    }
+
+    // 3. Presale Store ID Backfill & Cost Attribution
+    function renderPresalePage() {
+      return `
+        <div class="sub-tabs">
+          <button class="sub-tab ${adminState.presaleTab === "mapping" ? "active" : ""}" onclick="adminState.presaleTab='mapping';renderAdmin();">预售门店映射与正式编号批量回填</button>
+          <button class="sub-tab ${adminState.presaleTab === "dict" ? "active" : ""}" onclick="adminState.presaleTab='dict';renderAdmin();">战区成本归属科目字典</button>
+        </div>
+        ${adminState.presaleTab === "mapping" ? renderPresaleMappingTab() : renderCostDictTab()}
+      `;
+    }
+
+    function renderPresaleMappingTab() {
+      return `
+        <div class="notice-bar notice-warn">
+          回填规则：预售新店在乐刻门店主数据（MDM）正式建店生成门店编号后，在此绑定一次正式门店编号，系统将<b>自动批量回填该预售主体名下所有历史集采订单</b>，并保留原预售店名与操作审计日志供财务月结归集。
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>原预售提报门店名称</th>
+                <th>所属战区 / 城市</th>
+                <th>当前成本归属科目</th>
+                <th>关联历史预售订单</th>
+                <th>回填状态与正式门店编号</th>
+                <th>最近审计记录</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${adminState.presaleEntities.map(ent => {
+                const relOrders = adminState.orders.filter(o => o.presaleKey === ent.key);
+                const sumAmt = relOrders.reduce((s, o) => s + o.totalAmount, 0);
+                return `
+                  <tr>
+                    <td style="color:var(--text-1);font-weight:500;">${ent.rawName}<div style="font-size:11px;color:var(--text-3);">提报人：${ent.applicant}</div></td>
+                    <td>${ent.zone} · ${ent.city}</td>
+                    <td>${ent.costCenter}</td>
+                    <td><b>${relOrders.length}</b> 笔（共 ¥${sumAmt.toFixed(2)}）</td>
+                    <td>
+                      ${ent.boundCode
+                        ? `<span class="tag tag-green">已回填：${ent.boundCode}</span><div style="font-size:12px;color:var(--text-2);margin-top:2px;">${ent.boundFormalName}</div>`
+                        : `<span class="tag tag-orange">待绑定正式门店编号</span>`
+                      }
+                    </td>
+                    <td style="font-size:12px;color:var(--text-3);max-width:230px;">${ent.auditLog}</td>
+                    <td style="white-space:nowrap;">
+                      ${!ent.boundCode
+                        ? `<button class="link-btn" onclick="openBindStoreModal('${ent.key}')">绑定正式门店编号</button><span class="op-divider">|</span>`
+                        : ""
+                      }
+                      <button class="link-btn" onclick="openCostAdjustModal('${ent.key}')">批量调整成本归属</button>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    let bindingPresaleKey = null;
+    function openBindStoreModal(presaleKey) {
+      const ent = adminState.presaleEntities.find(e => e.key === presaleKey);
+      if (!ent) return;
+      bindingPresaleKey = presaleKey;
+      const relOrders = adminState.orders.filter(o => o.presaleKey === presaleKey);
+
+      document.getElementById("modalBox").innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">绑定正式门店编号并批量回填历史预售单</div>
+          <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+          <div style="font-size:13px;line-height:1.8;margin-bottom:14px;">
+            <div><b>原预售提报名称：</b>${ent.rawName}（${ent.zone} · ${ent.city}）</div>
+            <div><b>将自动批量回填订单：</b>共 <b style="color:var(--primary);">${relOrders.length} 笔</b>（订单号：${relOrders.map(o => o.id).join("、")}）</div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;"><span style="color:var(--danger);">*</span> 选择 MDM 已建店生成的正式门店编号：</label>
+            <select class="ant-select" id="mdmStoreSelect" style="width:100%;height:36px;">
+              ${MDM_NEW_STORES.map(s => `
+                <option value="${s.code}" ${s.city === ent.city ? "selected" : ""}>${s.code} — ${s.name}（${s.zone}·${s.city}）</option>
+              `).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" onclick="closeModal()">取消</button>
+          <button class="btn btn-primary" onclick="confirmBindStoreCode()">确认绑定并自动回填历史订单</button>
+        </div>
+      `;
+      document.getElementById("modalMask").classList.add("show");
+    }
+
+    function confirmBindStoreCode() {
+      const ent = adminState.presaleEntities.find(e => e.key === bindingPresaleKey);
+      const code = document.getElementById("mdmStoreSelect").value;
+      const mdm = MDM_NEW_STORES.find(s => s.code === code);
+      if (!ent || !mdm) return;
+
+      ent.boundCode = mdm.code;
+      ent.boundFormalName = mdm.name;
+
+      let count = 0;
+      adminState.orders.forEach(o => {
+        if (o.presaleKey === ent.key) {
+          o.storeCode = mdm.code;
+          o.storeName = mdm.name;
+          count++;
+        }
+      });
+      ent.auditLog = `2026-12-14 许柔洁绑定正式编号 ${mdm.code}，自动回填 ${count} 笔历史订单`;
+      closeModal();
+      renderAdmin();
+      showAdminToast(`绑定成功！已将正式编号 ${mdm.code} 自动回填至 ${count} 笔历史预售订单`);
+    }
+
+    function openCostAdjustModal(presaleKey) {
+      const ent = adminState.presaleEntities.find(e => e.key === presaleKey);
+      if (!ent) return;
+      bindingPresaleKey = presaleKey;
+      const activeDicts = adminState.costDict.filter(d => d.active);
+
+      document.getElementById("modalBox").innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">月结前批量调整成本归属 — ${ent.rawName}</div>
+          <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+          <div style="font-size:13px;margin-bottom:12px;">当前成本归属：<b>${ent.costCenter}</b></div>
+          <div style="margin-bottom:12px;">
+            <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">目标成本归属科目：</label>
+            <select class="ant-select" id="newCostSelect" style="width:100%;height:36px;">
+              ${activeDicts.map(d => `<option value="${d.name}" ${d.name === ent.costCenter ? "selected" : ""}>${d.name}（${d.code}）</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">调整原因备注（审计必填）：</label>
+            <input class="ant-input" id="costReasonInput" style="width:100%;height:36px;" type="text" placeholder="如：财务月结确认划归战区开业专项预算" value="财务月结前复核归属调整" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" onclick="closeModal()">取消</button>
+          <button class="btn btn-primary" onclick="confirmCostAdjust()">确认批量更新</button>
+        </div>
+      `;
+      document.getElementById("modalMask").classList.add("show");
+    }
+
+    function confirmCostAdjust() {
+      const ent = adminState.presaleEntities.find(e => e.key === bindingPresaleKey);
+      const newCC = document.getElementById("newCostSelect").value;
+      const reason = document.getElementById("costReasonInput").value.trim();
+      if (!reason) {
+        showAdminToast("请填写调整原因以留存审计日志");
+        return;
+      }
+      const oldCC = ent.costCenter;
+      ent.costCenter = newCC;
+      let cnt = 0;
+      adminState.orders.forEach(o => {
+        if (o.presaleKey === ent.key) {
+          o.costCenter = newCC;
+          cnt++;
+        }
+      });
+      ent.auditLog = `2026-12-14 许柔洁将成本归属由「${oldCC}」调整为「${newCC}」（同步 ${cnt} 单，原因：${reason}）`;
+      closeModal();
+      renderAdmin();
+      showAdminToast(`已批量更新 ${cnt} 笔订单的成本归属并记录审计日志`);
+    }
+
+    function renderCostDictTab() {
+      return `
+        <div class="filter-actions">
+          <button class="btn btn-primary" onclick="openAddCostDictModal()">新增成本归属科目</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>科目ID</th>
+                <th>适用战区</th>
+                <th>成本归属名称（前端下拉展示）</th>
+                <th>财务预算科目编码</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${adminState.costDict.map(d => `
+                <tr>
+                  <td>${d.id}</td>
+                  <td>${d.zone}</td>
+                  <td style="color:var(--text-1);font-weight:500;">${d.name}</td>
+                  <td>${d.code}</td>
+                  <td>${d.active ? `<span class="tag tag-green">启用中</span>` : `<span class="tag tag-gray">已停用</span>`}</td>
+                  <td>
+                    <button class="link-btn ${d.active ? "red" : "green"}" onclick="toggleCostDict('${d.id}')">${d.active ? "停用" : "启用"}</button>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function toggleCostDict(id) {
+      const d = adminState.costDict.find(x => x.id === id);
+      if (!d) return;
+      d.active = !d.active;
+      renderAdmin();
+      showAdminToast(`科目 ${d.name} 已${d.active ? "启用" : "停用"}`);
+    }
+
+    function openAddCostDictModal() {
+      document.getElementById("modalBox").innerHTML = `
+        <div class="modal-header">
+          <div class="modal-title">新增成本归属科目</div>
+          <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+          <div style="margin-bottom:12px;">
+            <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">适用战区：</label>
+            <select class="ant-select" id="dictZone" style="width:100%;height:34px;">
+              <option value="西南战区">西南战区</option>
+              <option value="华东战区">华东战区</option>
+              <option value="华南战区">华南战区</option>
+              <option value="华北战区">华北战区</option>
+            </select>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">成本归属名称：</label>
+            <input class="ant-input" id="dictName" style="width:100%;height:34px;" placeholder="如：华北战区-新店预售开业专项预算" />
+          </div>
+          <div>
+            <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">财务预算编码：</label>
+            <input class="ant-input" id="dictCode" style="width:100%;height:34px;" placeholder="如：FIN-NC-PRE26" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" onclick="closeModal()">取消</button>
+          <button class="btn btn-primary" onclick="saveNewCostDict()">保存</button>
+        </div>
+      `;
+      document.getElementById("modalMask").classList.add("show");
+    }
+
+    function saveNewCostDict() {
+      const zone = document.getElementById("dictZone").value;
+      const name = document.getElementById("dictName").value.trim();
+      const code = document.getElementById("dictCode").value.trim();
+      if (!name || !code) {
+        showAdminToast("请完整填写名称与财务预算编码");
+        return;
+      }
+      adminState.costDict.push({
+        id: "CC0" + (adminState.costDict.length + 1),
+        zone,
+        name,
+        code,
+        active: true
+      });
+      closeModal();
+      renderAdmin();
+      showAdminToast("已新增成本归属科目");
+    }
+
+    function closeModal() {
+      document.getElementById("modalMask").classList.remove("show");
+    }
+
+    function applyAdminQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const view = params.get("view");
+      if (view === "tierModal") {
+        adminState.activeMenu = "products";
+        renderAdmin();
+        openTierModal("SPU1001");
+        return;
+      }
+      if (view === "orders") {
+        adminState.activeMenu = "orders";
+      } else if (view === "presale") {
+        adminState.activeMenu = "presale";
+      } else if (view === "bindModal") {
+        adminState.activeMenu = "presale";
+        renderAdmin();
+        openBindStoreModal("PS_CQ_01");
+        return;
+      }
+      renderAdmin();
+    }
+
+    applyAdminQuery();
+  </script>
+</body>
+</html>
