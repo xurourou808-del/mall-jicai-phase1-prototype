@@ -136,6 +136,8 @@
       padding: 4px 10px;
       border-radius: var(--radius-pill);
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Store Context Strip */
@@ -458,13 +460,14 @@
       color: #fff;
       font-size: 12px;
       font-weight: 600;
-      padding: 6px 12px;
+      padding: 6px 14px;
       border-radius: var(--radius-pill);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
       position: relative;
+      white-space: nowrap;
     }
 
     .add-cart-btn.disabled {
@@ -475,14 +478,14 @@
 
     .in-cart-dot {
       position: absolute;
-      top: -5px;
-      right: -4px;
+      top: -8px;
+      right: -6px;
       background: #1E1F24;
       color: #fff;
       font-size: 10px;
-      min-width: 17px;
-      height: 17px;
-      padding: 0 4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
       border-radius: 9px;
       display: inline-flex;
       align-items: center;
@@ -809,9 +812,10 @@
       font-size: 13px;
       font-weight: 500;
       height: 36px;
-      padding: 0 14px;
+      padding: 0 13px;
       border-radius: var(--radius-pill);
       cursor: pointer;
+      white-space: nowrap;
     }
 
     /* Bottom Sheet / Modal */
@@ -2122,11 +2126,6 @@
             />
           </div>
         </div>
-
-        <div class="detail-card" style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;">
-          <div style="font-size:12px;color:var(--lefit-text-2);">模拟提交瞬间被他店抢光尾货（二次校验拦截测试）</div>
-          <input type="checkbox" ${state.simulateConcurrentConflict ? "checked" : ""} onchange="state.simulateConcurrentConflict = this.checked" style="width:18px;height:18px;accent-color:var(--lefit-primary);" />
-        </div>
       `;
     }
 
@@ -2421,10 +2420,12 @@
       if (!o) return "";
       if (o.status === "pending_approval") {
         return `
-          <div class="action-footer" style="justify-content:flex-end;gap:8px;">
-            <button class="secondary-cta" onclick="releaseOrderStock('${o.id}', '申请人主动撤回审批')">撤回申请（释放库存）</button>
-            <button class="secondary-cta" style="color:var(--lefit-danger);border-color:#FFCCC7;" onclick="releaseOrderStock('${o.id}', '飞书审批驳回')">模拟驳回</button>
-            <button class="primary-cta" style="padding:0 14px;" onclick="approveOrderToErp('${o.id}')">模拟审批通过推ERP</button>
+          <div class="action-footer" style="justify-content:space-between;gap:8px;">
+            <button class="secondary-cta" onclick="releaseOrderStock('${o.id}', '申请人主动撤回审批')">撤回申请</button>
+            <div style="display:flex;gap:8px;">
+              <button class="secondary-cta" style="color:var(--lefit-danger);border-color:#FFCCC7;" onclick="releaseOrderStock('${o.id}', '飞书审批驳回')">审批驳回</button>
+              <button class="primary-cta" style="height:36px;padding:0 15px;font-size:13px;" onclick="approveOrderToErp('${o.id}')">审批通过出单</button>
+            </div>
           </div>
         `;
       }
